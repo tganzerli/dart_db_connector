@@ -13,7 +13,8 @@ defaults:
 jobs:
   analyze:
     name: analyze and format
-    runs-on: ubuntu-latest
+    # Same image as the Linux test jobs below (see integration-postgres).
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: dart-lang/setup-dart@v1
@@ -29,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-24.04, macos-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -75,7 +76,10 @@ jobs:
 
   integration-postgres:
     name: integration (postgres)
-    runs-on: ubuntu-latest
+    # Pinned: the pre-built Linux binaries link against Ubuntu 24.04's client
+    # libraries (libmysqlclient.so.21, mongo-c-driver 1.x). ubuntu-latest moved
+    # to 26.04, where those sonames no longer exist.
+    runs-on: ubuntu-24.04
     # Service containers need Docker, which GitHub's macOS runners do not have,
     # so the integration suite is Linux-only.
     services:

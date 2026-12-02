@@ -112,6 +112,11 @@ a pre-built binary saves you the compiler and CMake, but the client library stil
 has to be present. This is deliberate: statically linking `libmysqlclient` (GPLv2)
 into an MIT package would change the licence of the result.
 
+The Linux binaries are built on Ubuntu 24.04 and expect its client libraries:
+`libmysqlclient.so.21` and mongo-c-driver 1.x (`libmongoc-1.0.so.0`). On distributions
+that ship newer sonames, such as Ubuntu 26.04 with mongo-c-driver 2.x, the
+pre-built MySQL and MongoDB binaries do not load.
+
 Install only what you use — the drivers load lazily, so an absent library only
 surfaces if you actually touch that driver.
 
