@@ -70,11 +70,12 @@ Apple M4 with 5 independent sessions per cell and 95% confidence intervals:
 
 - **PostgreSQL, driver level (TPC-C):** leads all seven compared drivers in both
   topologies — 712.9 TPS at 1x1 and 1790.2 TPS at 4x4.
-- **PostgreSQL, HTTP end-to-end:** 1.55x to 4.31x the throughput of the pub.dev
-  driver across four database-bound endpoints, with p99 latency roughly an order
-  of magnitude below Go, Java and Rust.
+- **PostgreSQL, HTTP end-to-end:** 2.87x to 4.60x the throughput of the pub.dev
+  driver across four database-bound endpoints; on the single-query endpoints, p99
+  latency an order of magnitude below Go, Java and Rust on Apple M4 (not on x86_64).
 - **MySQL and MongoDB:** parity drivers. Go leads single-connection; this connector
-  leads at 4x4 concurrency, and holds a far tighter latency tail throughout.
+  leads at 4x4 concurrency on Apple M4, a lead that does not hold on x86_64. On
+  MongoDB at 4x4 its tail stays tight where Go's blows out, also on Apple M4 only.
 
 Those results carry real caveats about hardware and architecture. They are stated
 plainly in `RESULTS.md` rather than buried, and you can reproduce every one of them
