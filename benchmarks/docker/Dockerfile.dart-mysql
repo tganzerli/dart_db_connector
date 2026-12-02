@@ -1,4 +1,4 @@
-# Multi-stage build for the developed MySQL driver bench.
+# Multi-stage build for the MySQL connector bench.
 # Mirrors Dockerfile.dart but builds libnative_mysql.so (over the MySQL
 # client) and AOT-compiles the MySQL bench runner.
 #

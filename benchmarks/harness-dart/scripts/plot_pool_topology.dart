@@ -1,9 +1,8 @@
-/// Plot sweep de topologias N×M (TPS + p99 NewOrder).
+/// Plot of the N×M topology sweep (TPS + NewOrder p99).
 ///
-/// Lê: ../docker/bench/outputs/legacy/pool-topology.csv
-/// Escreve:
-///   ../docker/bench/outputs/legacy/pool-topology-tps.svg
-///   ../docker/bench/outputs/legacy/pool-topology-p99.svg
+/// Reads: the pool-topology.csv produced by pool_topology_sweep.dart
+/// Writes: pool-topology-tps.svg and pool-topology-p99.svg next to it
+/// (paths are set by the constants below).
 library;
 
 import 'dart:io';
@@ -35,7 +34,7 @@ void main() {
   final tpsByKey = <String, double>{};
   final p99NewOrderByKey = <String, int>{};
 
-  // TPS real (wall-clock per rep) vem do arquivo separado.
+  // TPS real (wall-clock per rep) comes from the separate file.
   final tpsLines = File(_tpsCsvPath).readAsLinesSync();
   final tpsRepData = <String, List<double>>{};
   for (final l in tpsLines.skip(1).where((l) => l.isNotEmpty)) {
@@ -69,7 +68,7 @@ void main() {
     }
   }
 
-  print('=== TPS médio por topologia (wall-clock real per rep) ===');
+  print('=== Mean TPS per topology (real wall-clock per rep) ===');
   for (final t in _topologies) {
     print('$t: native=${tpsByKey['native|$t']?.toStringAsFixed(0) ?? '?'} '
         'postgres=${tpsByKey['postgres|$t']?.toStringAsFixed(0) ?? '?'}');
@@ -95,8 +94,8 @@ void main() {
     for (final k in p99NewOrderByKey.keys) k: p99NewOrderByKey[k]!.toDouble(),
   };
   File(_outP99).writeAsStringSync(_renderBarSvg(
-    title: 'Pool topology sweep — p99 NewOrder latency por topologia',
-    subtitle: '5 topologias × 2 drivers · p99 sobre samples agregados',
+    title: 'Pool topology sweep — p99 NewOrder latency per topology',
+    subtitle: '5 topologies × 2 drivers · p99 over aggregated samples',
     values: p99Doubles,
     yLabel: 'p99 (μs)',
     yFormat: (v) => v.toStringAsFixed(0),

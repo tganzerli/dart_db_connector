@@ -1,7 +1,7 @@
 name: bench_http_dart_native_mongo
 description: >
   HTTP MySQL/MongoDB benchmark HTTP server (Shelf) backed by dart_db_connector MongoDB
-  (FFI over libmongoc) — the developed driver.
+  (FFI over libmongoc) — this connector.
 publish_to: none
 environment:
   sdk: ^3.4.0

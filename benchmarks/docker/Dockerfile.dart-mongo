@@ -1,4 +1,4 @@
-# Multi-stage build for the developed MongoDB driver bench.
+# Multi-stage build for the MongoDB connector bench.
 # Mirrors Dockerfile.dart-mysql: builds libnative_mongo.so (over libmongoc)
 # and AOT-compiles the YCSB runner (which also bundles the mongo_dart
 # baseline, selected at runtime via --driver).

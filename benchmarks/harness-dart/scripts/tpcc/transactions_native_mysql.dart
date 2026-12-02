@@ -1,11 +1,11 @@
-/// TPC-C transactions for the developed MySQL driver (`dart_db_connector`
-/// MySQL surface, ). Counterpart of `transactions_native.dart`.
+/// TPC-C transactions for this connector's MySQL driver (`dart_db_connector`
+/// MySQL surface). Counterpart of `transactions_native.dart`.
 ///
-/// The developed MySQL driver is v1: **no prepared statements and no
+/// The MySQL driver is v1: **no prepared statements and no
 /// pipeline** (the native ABI is simple-protocol only). So, unlike the
 /// PostgreSQL native driver (prepared reads + pipelined writes), this
 /// runs **inline SQL reads + sequential writes** — more round-trips per
-/// transaction. This protocol asymmetry is documented in the bench page:
+/// transaction. This protocol asymmetry is documented in the benchmark report:
 /// the comparison against `mysql_client` (pub.dev, prepared statements)
 /// is deliberately reported alongside this handicap.
 ///

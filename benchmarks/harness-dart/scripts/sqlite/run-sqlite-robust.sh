@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
-#  (SQLite) — robust battery: N independent sessions over bench_sqlite.dart.
+# SQLite — robust battery: N independent sessions over bench_sqlite.dart.
 #
-# Hardens the single-session `bench_sqlite.dart` (reps only) into the selo's
-# robust frame: N sessions (independent processes) × reps within each, so the
+# Hardens the single-session `bench_sqlite.dart` (reps only) into the robust
+# multi-session protocol: N sessions (independent processes) × reps within each, so the
 # statistical unit is the per-SESSION mean and we get CI95 / p99 / tail across
-# sessions (mirrors docker/bench/aggregate-2env.py methodology).
+# sessions (mirrors the docker/aggregate-driver.py methodology).
 #
 # SQLite is embedded/local (FFI-vs-FFI over the SAME libsqlite3): comparing
 # languages would measure the library, not the driver. So the axis here is the
-# DEVELOPED driver (thread-per-conn WAL pool, offloads sqlite3_step) vs the pub
+# connector (thread-per-conn WAL pool, offloads sqlite3_step) vs the pub
 # `sqlite3` package (synchronous, in-isolate). No Docker, no network.
 #
-# The connector is SQLite-freeze-clean vs the frozen baseline: the perf-v2
-# work (PG fast-path, MySQL codec/error) did not touch dart/lib/src/sqlite or the
-# native sqlite core, so this battery is comparable to the frozen selo.
+# The SQLite code is unchanged relative to the frozen baseline: later work
+# (Postgres fast-path, MySQL codec/error handling) did not touch the Dart
+# SQLite sources or the native sqlite core, so this battery is comparable to
+# the frozen baseline.
 #
 # Usage (from the repository root; run `dart pub get` in benchmarks/harness-dart once):
 #   bash benchmarks/harness-dart/scripts/sqlite/run-sqlite-robust.sh              # full N=5

@@ -98,7 +98,7 @@ endpoint_path() {
   case "$1" in
     plaintext) echo "/plaintext" ;; json) echo "/json" ;; db) echo "/db" ;;
     queries) echo "/queries?count=20" ;; updates) echo "/updates?count=20" ;; fortunes) echo "/fortunes" ;;
-    *) echo "[error] endpoint desconhecido: $1" >&2; return 2 ;;
+    *) echo "[error] unknown endpoint: $1" >&2; return 2 ;;
   esac
 }
 
@@ -156,10 +156,10 @@ EOF
 if [ "$DRY_RUN" != "1" ] && [ "${SKIP_BUILD:-0}" != "1" ]; then
   echo "[setup] build (6 servers + loader) ..."; $DC build 2>&1 | tail -3 || true
 elif [ "${SKIP_BUILD:-0}" = "1" ]; then
-  echo "[setup] SKIP_BUILD=1 — assumindo imagens já construídas (wrapper pré-buildou)."
+  echo "[setup] SKIP_BUILD=1 — assuming the images are already built (the wrapper pre-built them)."
 fi
 n=$(( ${#VCPU_ARR[@]} * SESSIONS * ${#STACKS[@]} * ${#ENDPOINTS[@]} * ${#TOPOLOGIES[@]} * REPS ))
-echo "[setup] $(date -u +%FT%TZ) | ${#VCPU_ARR[@]} vCPU × ${SESSIONS} sessões × ${#STACKS[@]} stacks × ${#ENDPOINTS[@]} endpoints × ${#TOPOLOGIES[@]} pool × ${REPS} reps = ${n} runs"
+echo "[setup] $(date -u +%FT%TZ) | ${#VCPU_ARR[@]} vCPU × ${SESSIONS} sessions × ${#STACKS[@]} stacks × ${#ENDPOINTS[@]} endpoints × ${#TOPOLOGIES[@]} pool × ${REPS} reps = ${n} runs"
 log_event event=session-start n="$n" vcpus="$VCPUS" sessions="$SESSIONS" stacks="${STACKS[*]}" endpoints="${ENDPOINTS[*]}" topologies="${TOPOLOGIES[*]}" reps="$REPS"
 
 start=$(date +%s); failed=0; done_n=0
@@ -182,5 +182,5 @@ for vcpu in "${VCPU_ARR[@]}"; do
   done
 done
 end=$(date +%s); el=$((end-start))
-echo "[done] ${done_n} runs em $((el/3600))h $(((el%3600)/60))m; ${failed} retries"
+echo "[done] ${done_n} runs in $((el/3600))h $(((el%3600)/60))m; ${failed} retries"
 log_event event=session-end elapsed_s="$el" retries="$failed"

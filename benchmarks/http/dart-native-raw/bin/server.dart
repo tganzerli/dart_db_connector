@@ -1,7 +1,7 @@
 /// Raw-server benchmark HTTP server — Dart **raw `dart:io HttpServer`** (no Shelf) +
 /// dart_db_connector (FFI over libpq).
 ///
-/// Sibling of `bench/http/dart-native` (Shelf). Same six TechEmpower-style
+/// Sibling of `benchmarks/http/dart-native` (Shelf). Same six TechEmpower-style
 /// endpoints, same DB logic byte-for-byte (pool, `withPostgresConnection`
 /// fast-path for reads, `withTransaction` for updates, `Param.int4`,
 /// `binaryResult: true`). The ONLY difference is the transport layer:

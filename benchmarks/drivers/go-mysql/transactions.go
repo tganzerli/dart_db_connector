@@ -8,7 +8,7 @@ import (
 
 // TpccRunner ports the 5 transactions to MySQL via database/sql +
 // go-sql-driver/mysql. SQL is string-interpolated (no bound params) to
-// match the developed driver and the Dart mysql_client baseline
+// match the Dart connector and the Dart mysql_client baseline
 // apples-to-apples (all three run the text protocol, no prepared stmts).
 type TpccRunner struct {
 	db *sql.DB

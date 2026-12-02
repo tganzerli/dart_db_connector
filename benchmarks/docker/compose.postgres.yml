@@ -42,7 +42,7 @@ services:
     networks:
       - bench
     # Volatile Postgres data: the benchmark does not preserve state between runs.
-    # tmpfs evita escrita em disk overhead.
+    # tmpfs avoids disk write overhead.
     tmpfs:
       - /var/lib/postgresql/data:rw
 
@@ -50,7 +50,7 @@ services:
   #
   # Limits are FROZEN at 2 CPU / 4 GB. Do not parameterise: the published
   # CSVs under outputs/ were measured with this config, and the
-  # l4-diagnosis cross-input depende deles.
+  # downstream diagnosis depends on them.
 
   bench-dart:
     build:
@@ -178,14 +178,14 @@ services:
     volumes:
       - ./outputs:/outputs
 
-  # ── Phase 3 — HTTP cross-stack services (parametrizados) ─────────────
+  # ── HTTP cross-stack services (parameterized) ─────────────
   #
   # Limits via env (HTTP_CPUS / HTTP_MEM), defaulting to 2 CPU / 4 GB to match
   # the driver-level services. Raise CPU alone for the wider-envelope run:
   # an OLTP workload against a tmpfs-backed Postgres does not need more RAM,
   # and the Docker VM on a 16 GB host caps total memory anyway.
   #
-  # POOL_SIZE env var é o topology switch (pool=1 ou pool=64).
+  # The POOL_SIZE env var is the topology switch (pool=1 or pool=64).
 
   http-dart-native:
     build:
@@ -354,8 +354,8 @@ services:
       context: .
       dockerfile: Dockerfile.bench-loader
     container_name: ddc-bench-loader
-    # Loader: defaults 2 CPU / 2 GB (Opção D — nunca gargalo entre
-    # configs 2cpu e 4cpu).
+    # Loader: defaults 2 CPU / 2 GB (sized so it is never the bottleneck
+    # between the 2cpu and 4cpu configs).
     volumes:
       # Mount Docker socket so capture-docker-stats.sh can poll the
       # target container without privileged access on the loader.
@@ -372,8 +372,8 @@ services:
       dockerfile: Dockerfile.bench-profiler
     container_name: ddc-bench-profiler
     # Profiler needs perf_event_open; granted via runtime caps (see
-    # benchmarks/docker/run-phase3-overnight.sh — the profiler is started
-    # via `docker run` with --cap-add, not via compose).
+    # the HTTP run scripts: the profiler is started via `docker run`
+    # with --cap-add, not via compose).
     profiles: ["never"]   # never started by `docker compose up`
     cpus: "${PROFILER_CPUS:-1}"
     mem_limit: ${PROFILER_MEM:-1g}

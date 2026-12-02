@@ -1,22 +1,21 @@
-/// TPC-C transactions for `dart_db_connector` — **PS binary variant** (L).
+/// TPC-C transactions for `dart_db_connector` — **PS binary variant**.
 ///
 /// Companion to `transactions_native.dart`. Same TPC-C transactions
 /// (NewOrder / Payment / OrderStatus / Delivery / StockLevel), same
 /// pipeline-mode batched writes, but **reads now use the Postgres
-/// Extended Query Protocol** via `pool_submit_query_params` (ABI MINOR 1,
-/// 2026-05-23 —.
+/// Extended Query Protocol** via `pool_submit_query_params` (ABI MINOR 1).
 ///
-/// Trade-off vs `NativeTpccDriver` (the F2 baseline):
+/// Trade-off vs `NativeTpccDriver` (the prepared-statement baseline):
 ///   * **No `setup()` PREPARE step** — relies on libpq's automatic
 ///     parse/plan caching for Extended Protocol queries. Removes the
-///     per-conn warm-up cost and the L.v1 PREPARE machinery.
+///     per-conn warm-up cost and the PREPARE machinery.
 ///   * **Reads use text result format** (`binaryResult: false`). TPC-C
 ///     reads return many `numeric` columns (`c_discount`, `w_tax`,
 ///     `i_price`, …) whose binary wire format is not yet decoded
 ///     (see `decodeByOidBinary` docstring); text-mode decoder
 ///     handles them as `double` losslessly for bench amounts.
 ///   * **Writes remain in pipeline mode**, no params, no binary —
-///     identical to the F2 baseline write path. Isolates the
+///     identical to the prepared-statement baseline write path. Isolates the
 ///     measured variable to the read side (Extended Protocol with
 ///     bound params vs `EXECUTE prep_name(…)` text interpolation).
 ///
@@ -192,7 +191,7 @@ class NativePsBinaryTpccDriver implements TpccDriver {
         sRs.release();
       }
 
-      // ─── PHASE 2: WRITES (pipelined, no params — same as F2 baseline) ───
+      // ─── PHASE 2: WRITES (pipelined, no params — same as the prepared-statement baseline) ───
       final allLocal = p.lines.every((l) => l.supplyWId == p.wId) ? 1 : 0;
       final writes = <String>[
         'UPDATE district SET d_next_o_id = d_next_o_id + 1 '

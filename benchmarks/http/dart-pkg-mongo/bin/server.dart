@@ -1,13 +1,13 @@
 /// Phase 3 HTTP server — Dart (Shelf) + mongo_dart 0.10.9 (pub.dev baseline).
 ///
 /// Pure-Dart MongoDB wire protocol implementation. Counterpart of
-/// `bench/http/dart-native-mongo/bin/server.dart`, with the same six
+/// `http/dart-native-mongo/bin/server.dart`, with the same six
 /// endpoints and the same Shelf scaffolding. The only difference is the
 /// driver layer: this server uses the canonical `mongo_dart` package
-/// instead of the developed connector over libmongoc.
+/// instead of this connector over libmongoc.
 ///
 /// mongo_dart owns a single `Db` that multiplexes internally, so unlike
-/// the developed driver there is no explicit N-connection pool here.
+/// this connector there is no explicit N-connection pool here.
 /// POOL_SIZE is read for env-contract symmetry but does not drive
 /// behavior (the package manages its own connection).
 ///
@@ -30,7 +30,7 @@ const int _worldRows = 10000;
 const String _dbName = 'teste';
 
 Future<void> main(List<String> args) async {
-  // Read for env-contract symmetry with the developed driver; mongo_dart
+  // Read for env-contract symmetry with this connector; mongo_dart
   // manages its own connection, so this value does not drive behavior.
   final poolSize = int.parse(Platform.environment['POOL_SIZE'] ?? '8');
   final rawUri = Platform.environment['MONGO_URI'] ?? 'mongodb://mongo:27017';

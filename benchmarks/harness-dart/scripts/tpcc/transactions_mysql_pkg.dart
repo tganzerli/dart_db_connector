@@ -1,12 +1,12 @@
 /// TPC-C transactions for the pub.dev `mysql_client` package — the
-/// intra-Dart baseline for the developed MySQL driver.
+/// intra-Dart baseline for this connector's MySQL driver.
 ///
 /// Uses `conn.execute(sql)` with **inline SQL and no bound params**, which
 /// makes `mysql_client` use the MySQL text protocol (COM_QUERY) — the same
-/// protocol tier as the developed driver's simple-query path. This keeps
+/// protocol tier as the connector's simple-query path. This keeps
 /// the comparison apples-to-apples on the wire and isolates the driver
-/// architecture (the thesis) rather than protocol differences. (Note:
-/// `mysql_client` is pure-Dart; the developed driver is FFI + native
+/// architecture rather than protocol differences. (Note:
+/// `mysql_client` is pure-Dart; this connector is FFI + native
 /// thread-per-conn pool.)
 library;
 

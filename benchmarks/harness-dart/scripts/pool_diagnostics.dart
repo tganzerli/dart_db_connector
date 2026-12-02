@@ -1,4 +1,4 @@
-/// Pool diagnostics runner (task J — pool-diagnostics-instrumentation).
+/// Pool diagnostics runner.
 ///
 /// Runs the TPC-C mix with `PostgresConnectionPool` instrumentation
 /// enabled. Captures per-tx breakdown of wait_us + queue_depth +

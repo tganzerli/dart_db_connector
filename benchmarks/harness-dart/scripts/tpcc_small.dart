@@ -5,8 +5,8 @@
 ///   dart run scripts/tpcc_small.dart --driver postgres --tx-count 5000 --reps 3
 ///
 /// Output:
-///   ../docker/bench/outputs/legacy/tpcc-baseline.csv        (latency samples)
-///   ../docker/bench/outputs/legacy/tpcc-baseline-rss.csv    (RSS samples)
+///   tpcc-baseline.csv        (latency samples)
+///   tpcc-baseline-rss.csv    (RSS samples)
 ///
 /// Mix: NewOrder 45 / Payment 43 / OrderStatus 4 / Delivery 4 / StockLevel 4.
 /// Warmup: 500 tx (not measured). Reps × tx-count tx per run; same seeded

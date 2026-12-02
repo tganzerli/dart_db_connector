@@ -1,5 +1,5 @@
 // TPC-C transactions in Node using postgres.js (postgres@3).
-// Port of `benchmarks/scripts/tpcc/transactions_native.dart`. SQL is
+// Port of `benchmarks/harness-dart/scripts/tpcc/transactions_native.dart`. SQL is
 // string-interpolated for apples-to-apples comparison (no prepared
 // statements, no parameter binding).
 

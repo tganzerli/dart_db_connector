@@ -1,7 +1,7 @@
 /// Phase 3 HTTP server — Dart (Shelf) + postgres 3.5.11 (pub.dev).
 ///
 /// Pure-Dart wire protocol implementation. Counterpart of
-/// `bench/http/dart-native/server.dart`, with the same six endpoints
+/// `benchmarks/http/dart-native/server.dart`, with the same six endpoints
 /// and the same Shelf scaffolding. The differences are only in the
 /// driver layer:
 ///
@@ -11,8 +11,8 @@
 ///     idiomatic API for this driver. dart_db_connector v1 doesn't
 ///     expose ergonomic prepared statements yet, so the native
 ///     server concatenates SQL. The asymmetry is intentional and
-///     documented in the bench page: it measures the cost of the
-///     missing v1 feature against the canonical alternative.
+///     documented in the benchmark report: it measures the cost of the
+///     missing v1 feature against the idiomatic alternative.
 ///
 /// Listens on 0.0.0.0:8080. Pool size from POOL_SIZE env (default 64).
 library;

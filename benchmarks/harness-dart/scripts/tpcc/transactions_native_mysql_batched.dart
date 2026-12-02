@@ -1,10 +1,10 @@
-/// TPC-C transactions for the developed MySQL driver using the
+/// TPC-C transactions for this connector's MySQL driver using the
 /// `executeBatch` primitive (ABI MINOR 1): the write phase of
 /// NewOrder/Payment/Delivery goes in a SINGLE multi-statement round-trip,
 /// the MySQL analog of the Postgres pipeline. Reads stay sequential.
 ///
 /// Compare against `transactions_native_mysql.dart` (sequential writes) to
-/// isolate the batching lever (F1) on MySQL. All writes are program-
+/// isolate the write-batching lever on MySQL. All writes are program-
 /// synthesized (no external input) — the injection-safe usage contract.
 library;
 

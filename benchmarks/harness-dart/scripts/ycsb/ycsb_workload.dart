@@ -46,11 +46,11 @@ class YcsbWorkload {
   static const a = YcsbWorkload('A', 0.50); // 50/50 read/update
   static const b = YcsbWorkload('B', 0.95); // 95/5
   static const c = YcsbWorkload('C', 1.00); // read-only
-  static const w = YcsbWorkload('W', 0.00); // write-heavy: pure insert (F1-Mongo)
+  static const w = YcsbWorkload('W', 0.00); // write-heavy: pure insert (bulk-insert lever)
 
   /// A write-heavy insert workload: the run phase inserts new documents
   /// (unitary `insertOne` when `--batch 1`, bulk `insertMany` otherwise),
-  /// isolating the F1 batching lever. Handled by a dedicated run path in the
+  /// isolating the bulk-insert lever. Handled by a dedicated run path in the
   /// runner (does not go through [YcsbMix], which models read/update).
   bool get isWriteHeavy => name == 'W';
 

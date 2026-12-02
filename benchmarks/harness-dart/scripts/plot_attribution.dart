@@ -1,5 +1,5 @@
 /// Renders the `driver_us` attribution CSV as a hand-rolled SVG
-/// (Dart-first, no matplotlib — per `benchmark_protocol_rule` §4.7).
+/// (Dart-first, no matplotlib, to avoid architecture-specific toolchain dependencies).
 ///
 /// Grouped horizontal bars of the p50 of each phase (submit/wait/decode)
 /// per (shape × topology), on a **log10 µs** axis because `wait`

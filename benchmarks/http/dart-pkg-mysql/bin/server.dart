@@ -1,7 +1,7 @@
 /// HTTP server — Dart (Shelf) + `mysql_client` 0.0.27 (pub.dev).
 ///
 /// Pure-Dart MySQL wire protocol implementation (the "baseline" driver).
-/// Counterpart of `bench/http/dart-native-mysql/bin/server.dart`, with the
+/// Counterpart of `benchmarks/http/dart-native-mysql/bin/server.dart`, with the
 /// same six endpoints and the same Shelf scaffolding. The only difference is
 /// the driver layer: this server uses `MySQLConnectionPool` from
 /// `package:mysql_client` instead of `MysqlConnectionPool` from
@@ -9,9 +9,9 @@
 ///
 /// SQL uses inline (interpolated) values with no bound params, which drives
 /// `mysql_client` over the MySQL text protocol (COM_QUERY) — the same protocol
-/// tier as the developed driver's simple-query path. This keeps the comparison
+/// tier as the connector's simple-query path. This keeps the comparison
 /// apples-to-apples on the wire and isolates driver architecture. Matches how
-/// `benchmarks/scripts/tpcc/transactions_mysql_pkg.dart` builds SQL.
+/// `benchmarks/harness-dart/scripts/tpcc/transactions_mysql_pkg.dart` builds SQL.
 ///
 /// Listens on 0.0.0.0:8080. Pool size from POOL_SIZE env (default 8).
 library;

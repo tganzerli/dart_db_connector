@@ -36,7 +36,7 @@
 /// MINOR 0. Packed as ((int64_t)MAJOR << 32) | MINOR by
 /// `native_mongo_abi_version`.
 #define NATIVE_MONGO_ABI_VERSION_MAJOR 1
-#define NATIVE_MONGO_ABI_VERSION_MINOR 1  // 1.1: + mongo_pool_submit_insert_many (bulk write, F1-Mongo)
+#define NATIVE_MONGO_ABI_VERSION_MINOR 1  // 1.1: + mongo_pool_submit_insert_many (bulk write)
 
 #ifdef __cplusplus
 extern "C" {

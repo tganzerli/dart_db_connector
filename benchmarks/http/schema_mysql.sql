@@ -1,7 +1,7 @@
 -- TechEmpower schema for MySQL (mirrors the PostgreSQL fixture).
 -- Deterministic (fixed seed) so repetitions stay comparable.
---   world(id PK, randomnumber)  — 10 000 linhas, randomnumber ∈ [1,10000]
---   fortune(id PK, message)     — 12 linhas canônicas TechEmpower
+--   world(id PK, randomnumber)  — 10,000 rows, randomnumber ∈ [1,10000]
+--   fortune(id PK, message)     — the 12 standard TechEmpower rows
 DROP TABLE IF EXISTS world;
 DROP TABLE IF EXISTS fortune;
 
@@ -14,8 +14,8 @@ CREATE TABLE fortune (
   message VARCHAR(2048) NOT NULL
 );
 
--- World: 10 000 linhas via CTE recursiva (MySQL 8). RAND(42) = seed fixo.
--- cte_max_recursion_depth default = 1000; a recursão vai a 10 000, então eleva.
+-- World: 10,000 rows via a recursive CTE (MySQL 8). RAND(42) = fixed seed.
+-- cte_max_recursion_depth defaults to 1000; the recursion reaches 10,000, so raise it.
 SET SESSION cte_max_recursion_depth = 20000;
 INSERT INTO world (id, randomnumber)
 WITH RECURSIVE seq(n) AS (

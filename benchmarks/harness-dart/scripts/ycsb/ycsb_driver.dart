@@ -16,7 +16,7 @@ abstract interface class YcsbDriver {
 
   /// Drops the working collection to an empty state, WITHOUT populating it.
   /// Used by the write-heavy (insert) workload, whose measured phase is the
-  /// insertion itself (F1-Mongo). Unmeasured.
+  /// insertion itself (bulk insert). Unmeasured.
   Future<void> resetEmpty();
 
   /// Returns one worker bound to a connection. Called `conns` times.
@@ -36,7 +36,7 @@ abstract interface class YcsbWorker {
   /// Inserts one document (write-heavy `--batch 1` baseline).
   Future<void> insertOne(Map<String, Object?> doc);
 
-  /// Inserts [docs] in one bulk operation (write-heavy `--batch B`, the F1
-  /// lever under test).
+  /// Inserts [docs] in one bulk operation (write-heavy `--batch B`, the
+  /// bulk-insert lever under test).
   Future<void> insertMany(List<Map<String, Object?>> docs);
 }

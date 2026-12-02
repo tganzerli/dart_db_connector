@@ -4,7 +4,7 @@
 /// describing which driver to use, how many transactions to run, and
 /// where to send the [WorkerResult]. Messages are restricted to
 /// SendPort-serializable types — no `Pointer<Void>` crosses isolate
-/// boundaries (mirrors the pattern in `dart/lib/src/isolates/messages.dart`).
+/// boundaries (mirrors the pattern in the connector's isolate messages).
 library;
 
 import 'dart:io';
@@ -113,10 +113,10 @@ TpccDriver _makeDriver(String name, int poolSize) {
     case 'native':
       return NativeTpccDriver(poolSize: poolSize);
     case 'native-multiread':
-      // F1b-PG (2026-07-28): read phase via executeMultiRead (ABI MINOR 2).
+      // Read phase via executeMultiRead (read batching, ABI MINOR 2).
       return NativeMultiReadTpccDriver(poolSize: poolSize);
     case 'native-psbinary':
-      // L (2026-05-23): Extended Protocol path via pool_submit_query_params.
+      // Extended Protocol path via pool_submit_query_params.
       return NativePsBinaryTpccDriver(poolSize: poolSize);
     case 'postgres':
       return PostgresPkgTpccDriver(poolSize: poolSize);

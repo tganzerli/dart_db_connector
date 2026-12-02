@@ -1,16 +1,16 @@
-# Multi-stage build para o bench harness Dart.
+# Multi-stage build for the Dart bench harness.
 #
-# Stage 1 (builder): compila a libnative_db.so Linux + AOT-compila os
-# binários de bench. Usa imagem Dart oficial (host arch — em macOS arm64
-# host, produz binários Linux ARM64; em x86_64, produz x86_64).
+# Stage 1 (builder): builds the Linux libnative_db.so and AOT-compiles the
+# bench binaries. Uses the official Dart image (host arch: on a macOS arm64
+# host it produces Linux ARM64 binaries; on x86_64 it produces x86_64).
 #
-# Stage 2 (runtime): só libpq5 + binários AOT + libnative_db.so.
-# Imagem final ~80-100MB (Debian slim base).
+# Stage 2 (runtime): only libpq5 + AOT binaries + libnative_db.so.
+# Final image ~80-100MB (Debian slim base).
 
 # ─────────── Stage 1: builder ───────────
 FROM dart:stable AS builder
 
-# Toolchain C + libpq dev headers + cmake para construir libnative_db.so.
+# C toolchain + libpq dev headers + cmake to build libnative_db.so.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         cmake \
@@ -20,23 +20,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /build
 
-# Copia código fonte. .dockerignore evita copiar build artifacts e CSVs.
+# Copy the source. .dockerignore avoids copying build artifacts and CSVs.
 # The in-image layout mirrors the repository layout, so the harness's
 # `path:` dependency on the package resolves identically in both.
 COPY packages/dart_db_connector /build/packages/dart_db_connector
 COPY benchmarks/harness-dart /build/benchmarks/harness-dart
 
-# Limpa artefatos de build do host (host build/ pode ser macOS arm64,
-# .dart_tool/.packages podem ter paths absolutos do host).
+# Clean host build artifacts (the host build/ may be macOS arm64;
+# .dart_tool/.packages may contain absolute host paths).
 RUN rm -rf /build/packages/dart_db_connector/native/c/build \
     && find /build -type d -name '.dart_tool' -exec rm -rf {} + 2>/dev/null || true \
     && find /build -type d -name 'build' -path '*/native/*' -exec rm -rf {} + 2>/dev/null || true
 
-# Constrói libnative_db.so para Linux. Só o driver Postgres — os outros
-# (MySQL/Mongo/SQLite, default ON no CMakeLists desde a F4) exigem dev
+# Build libnative_db.so for Linux. Postgres driver only: the others
+# (MySQL/Mongo/SQLite, default ON in CMakeLists) require dev
 # headers this builder does not install; disabling them explicitly avoids
-# o FATAL_ERROR de `find_program(mysql_config)`. O bench Postgres só linka
-# libnative_db.so.
+# the FATAL_ERROR from `find_program(mysql_config)`. The Postgres bench only
+# links libnative_db.so.
 RUN cd /build/packages/dart_db_connector/native/c \
     && cmake -B build -S . -DCMAKE_BUILD_TYPE=Release \
         -DBUILD_NATIVE_MYSQL=OFF \
@@ -45,8 +45,8 @@ RUN cd /build/packages/dart_db_connector/native/c \
     && cmake --build build
 
 # Resolve Dart dependencies (the host runs `dart pub get` before the copies
-# poderem ter `.dart_tool` antigos; rodamos novamente aqui para garantir
-# resolução compatível com o SDK do builder).
+# may leave stale `.dart_tool` directories; we run it again here to ensure
+# resolution compatible with the builder's SDK).
 RUN cd /build/packages/dart_db_connector && dart pub get
 RUN cd /build/benchmarks/harness-dart && dart pub get
 

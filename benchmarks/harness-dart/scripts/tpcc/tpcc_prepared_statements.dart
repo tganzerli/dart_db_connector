@@ -1,20 +1,16 @@
 /// Server-side prepared statement templates for the TPC-C reads.
 ///
-/// L.v1 strategy (per
-/// `the design notes1-prepared-statements-text.md`):
-/// each fresh connection issues `PREPARE` for these 9 templates at
-/// open time. In ABI MAJOR 2 (2026-05-20) the
+/// Strategy: each fresh connection issues `PREPARE` for these 9 templates at
+/// open time. Since ABI MAJOR 2 the
 /// `PoolConfig.onConnectionOpen` hook is gone; callers instead
 /// iterate every `PooledConnection` after `pool.start()` and invoke
 /// [prepareTpccStatements] manually (see
 /// `transactions_native.dart#setup`). Subsequent reads at runtime go
 /// through `EXECUTE stmt(...)`, letting Postgres reuse the cached
-/// plan and skip parse + plan phases (~5× faster per Gemini Deep
-/// Research ref 16).
+/// plan and skip the parse + plan phases.
 ///
-/// **NOT covered by L.v1:** writes (kept in pipeline mode v1 — see
-/// task M), binary format, [ParamValue] types, ABI changes. Those
-/// belong to L.v2 (post-publication).
+/// **NOT covered here:** writes (kept in pipeline mode), binary format,
+/// [ParamValue] types, ABI changes. Those belong to a later iteration.
 // ignore_for_file: invalid_use_of_internal_member
 library;
 

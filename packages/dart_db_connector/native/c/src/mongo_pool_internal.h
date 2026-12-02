@@ -23,7 +23,7 @@ enum mongo_op {
     MONGO_OP_UPDATE_ONE   = 3,
     MONGO_OP_DELETE_ONE   = 4,
     MONGO_OP_COMMAND      = 5,
-    MONGO_OP_INSERT_MANY  = 6   // ABI MINOR 1.1: bulk insert (F1-Mongo)
+    MONGO_OP_INSERT_MANY  = 6   // ABI MINOR 1.1: bulk insert
 };
 
 #define MONGO_ERR_BUF 512

@@ -1,8 +1,8 @@
-/// P5 bench: measures the two levers vs the  baseline and pub
+/// SQLite perf-delta bench: measures the two levers vs the baseline and pub
 /// `sqlite3`. Part A — sync fast-path (executeSync) vs async (execute) vs pub,
 /// point-read. Part B — multi-read (N reads/round-trip) vs N async reads.
 ///
-/// Run: dart run benchmarks/scripts/sqlite/bench_perf_delta.dart
+/// Run: dart run benchmarks/harness-dart/scripts/sqlite/bench_perf_delta.dart
 library;
 
 import 'dart:async';
@@ -22,7 +22,7 @@ double _p(List<int> v, double q) {
 Future<void> main() async {
   final dir = Directory.systemTemp.createTempSync('ddc_perf_');
   try {
-    // ---- setup a developed pool + a pub db on the same schema ----
+    // ---- setup a connector pool + a pub db on the same schema ----
     final pool = SqliteConnectionPool(
         SqlitePoolConfig(path: '${dir.path}/dev.db', maxSize: 1));
     await pool.start();

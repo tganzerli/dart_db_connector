@@ -194,7 +194,7 @@ int pool_submit_query_params(
 /// **preserves** the N result sets instead of discarding them.
 ///
 /// ABI MINOR 2 (2026-07-28) — additive, non-breaking. This is the
-/// Postgres materialisation of the F1b "multi-read" lever already
+/// Postgres materialisation of the "multi-read" (read batching) lever already
 /// shipped for MySQL/SQLite. Unlike `pool_submit_pipeline` (which
 /// drains and discards every PGresult, for bulk DML), the worker here
 /// drains ALL results into a per-conn FIFO chain BEFORE posting the

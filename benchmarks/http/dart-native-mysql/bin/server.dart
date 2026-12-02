@@ -1,26 +1,26 @@
 /// HTTP MySQL/MongoDB benchmark HTTP server — Dart (Shelf) + dart_db_connector MySQL (FFI over
 /// libmysqlclient). DB-backed TechEmpower-style endpoints against MySQL.
 ///
-/// Endpoints medidos no HTTP MySQL/MongoDB benchmark: /db, /queries?count=N, /updates?count=N,
+/// Endpoints measured in the HTTP MySQL/MongoDB benchmark: /db, /queries?count=N, /updates?count=N,
 /// /fortunes. (/plaintext and /json exist for completeness but touch no database:
-/// já cobertos pelas stacks PG.)
+/// they are already covered by the Postgres stacks.)
 ///
 /// **Benchmarking principle:** each
-/// servidor usa o *melhor mecanismo idiomático do seu driver*, mantendo a
+/// server uses the *best idiomatic mechanism of its driver*, keeping the
 /// test run (endpoints + wrk load) constant. This is not a comparison of
 /// identical code: it reflects what a real project would write when adopting each
 /// driver.
 ///
-/// Melhor mecanismo por endpoint (driver desenvolvido):
+/// Best mechanism per endpoint (this connector):
 ///   * /db, /fortunes: `withMysqlConnection` (NON-transactional read,
-///     1 round-trip; o fast-path adicionado na Etapa 2).
+///     1 round-trip; the read fast-path).
 ///   * /queries       — `withMysqlConnection` + `executeMultiRead`
 ///     (N reads in one round-trip, no transaction).
 ///   * /updates       — read-modify-write real: `withMysqlTransaction`
-///     (BEGIN-piggyback) com `executeMultiRead` p/ os SELECTs + `executeBatch`
-///     p/ os UPDATEs (fan-out batelado dentro da transação).
+///     (BEGIN-piggyback) with `executeMultiRead` for the SELECTs + `executeBatch`
+///     for the UPDATEs (batched fan-out inside the transaction).
 /// SQL uses the simple protocol (interpolated, no bound params); the values are
-/// program-synthesized (ids/randoms internos), nunca entrada externa.
+/// program-synthesized (internal ids/randoms), never external input.
 library;
 
 import 'dart:convert';

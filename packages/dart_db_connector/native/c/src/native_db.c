@@ -6,21 +6,21 @@
 
 #include "dart/dart_api_dl.h"
 
-// Retorna a versão ABI desta biblioteca empacotada como
-// ((int64_t)MAJOR << 32) | MINOR. Read from Dart in
-// dart/lib/src/bindings/abi_check.dart para validação em runtime.
+// Returns this library's ABI version packed as
+// ((int64_t)MAJOR << 32) | MINOR. Read from Dart by the ABI check
+// for runtime validation.
 int64_t native_db_abi_version(void) {
     return ((int64_t)NATIVE_DB_ABI_VERSION_MAJOR << 32)
          | (int64_t)NATIVE_DB_ABI_VERSION_MINOR;
 }
 
-// Inicializa a API nativa do Dart
+// Initializes the Dart native API
 intptr_t InitDartApiDL(void* data) {
     return Dart_InitializeApiDL(data);
 }
 
 // Opens a raw libpq connection. Still exported in MAJOR 2 for
-// uso direto em tests/PoCs e como primitiva interna do pool. Conexões
+// direct use in tests/PoCs and as an internal pool primitive. Connections
 // opened here are the caller's responsibility (call close_db).
 PGconn *connect_db(const char *conninfo) {
     PGconn *conn = PQconnectdb(conninfo);

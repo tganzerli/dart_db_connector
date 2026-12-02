@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Hand-rolled SVGs for  (SQLite robusto). NO matplotlib — same convention
-as docker/bench/plot-2env.py (arm64 lesson, benchmark_protocol_rule §4.7).
+"""Hand-rolled SVGs for the SQLite robust battery. NO matplotlib — same convention
+as docker/plot-driver.py (avoids an architecture-specific toolchain dependency).
 
 Reads agg_stats.csv + agg_p99.csv (from aggregate-sqlite.py) and writes, into
 <outdir>:
-  <stem>_read_ops.svg   grouped bars: [1x1, 4x4] x {native, pkg}, IC95 whiskers
-  <stem>_mixed_ops.svg  idem for the mixed workload (pkg's wide IC95 = variance story)
-  <stem>_tail_p99.svg   p99 (log) for the update path per topo — surfaces the P13
+  <stem>_read_ops.svg   grouped bars: [1x1, 4x4] x {native, pkg}, CI95 whiskers
+  <stem>_mixed_ops.svg  idem for the mixed workload (pkg's wide CI95 = variance story)
+  <stem>_tail_p99.svg   p99 (log) for the update path per topo — surfaces the heavy tail
 
 Usage: python3 plot-sqlite.py <outdir> <stem>
 """
 import csv, math, os, sys
 
-# selo palette: developed = strong blue, pub package = light blue.
-DRIVERS = [("native-sqlite", "Dart developed", "#0072B2"),
+# palette: this connector = strong blue, pub package = light blue.
+DRIVERS = [("native-sqlite", "Dart (this connector)", "#0072B2"),
            ("pkg-sqlite3", "Dart Pkg (pub sqlite3)", "#56B4E9")]
 COLOR = {k: c for k, _, c in DRIVERS}
 LABEL = {k: l for k, l, _ in DRIVERS}
@@ -39,7 +39,7 @@ def _legend(L, x, y):
 
 def render_grouped_bars(title, groups, data, unit_label, out_path, log=False):
     """groups: x-axis group labels. data: {group: {driver: (mean, lo, hi)}}.
-    Linear (throughput) or log (p99) y. IC95 whiskers only when lo/hi given (linear)."""
+    Linear (throughput) or log (p99) y. CI95 whiskers only when lo/hi given (linear)."""
     W, H = 820, 480
     ml, mr, mt, mb = 100, 30, 70, 90
     pw, ph = W - ml - mr, H - mt - mb
@@ -127,7 +127,7 @@ def main():
     p99 = list(csv.DictReader(open(f"{outdir}/agg_p99.csv")))
 
     # throughput: one grouped chart per workload
-    for wl, nice in (("read", "leitura"), ("mixed", "mista (read/update)")):
+    for wl, nice in (("read", "read"), ("mixed", "mixed (read/update)")):
         data = {}
         for r in stats:
             if r["workload"] != wl:
@@ -135,16 +135,16 @@ def main():
             data.setdefault(r["topology"], {})[r["driver"]] = (
                 float(r["mean_ops_s"]), float(r["ci95_lo"]), float(r["ci95_hi"]))
         render_grouped_bars(
-            f"SQLite — carga {nice}: ops/s por topologia (± IC 95%)",
-            TOPOS, data, "ops/s (± IC 95%)", f"{S}_{wl}_ops.svg", log=False)
+            f"SQLite — {nice} workload: ops/s per topology (± 95% CI)",
+            TOPOS, data, "ops/s (± 95% CI)", f"{S}_{wl}_ops.svg", log=False)
 
-    # tail: p99 of the update path per topo (mixed workload) — surfaces the P13.
+    # tail: p99 of the update path per topo (mixed workload) — surfaces the heavy tail.
     data = {}
     for r in p99:
         if r["workload"] == "mixed" and r["tx_type"] == "update":
             data.setdefault(r["topology"], {})[r["driver"]] = (int(r["p99"]), 0, 0)
     render_grouped_bars(
-        "SQLite — p99 do UPDATE (carga mista) por topologia — log (P13 no 4×4 developed)",
+        "SQLite — UPDATE p99 (mixed workload) per topology — log (heavy tail at 4×4 native)",
         TOPOS, data, "p99 latency (μs, log)", f"{S}_tail_p99.svg", log=True)
 
 

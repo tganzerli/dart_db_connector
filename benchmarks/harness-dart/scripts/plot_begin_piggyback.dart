@@ -1,5 +1,5 @@
 /// Renders the BEGIN-piggyback short-txn A/B CSV as a hand-rolled SVG
-/// (Dart-first, no matplotlib — per `benchmark_protocol_rule` §4.7).
+/// (Dart-first, no matplotlib, to avoid architecture-specific toolchain dependencies).
 ///
 /// Two horizontal bars (eager vs fused) of the median-across-reps p50
 /// latency on a linear µs axis (both arms are the same order of
@@ -16,8 +16,8 @@ library;
 import 'dart:io';
 
 const _armColors = {
-  'eager': '#E45756', // pre-P5 (3 round-trips)
-  'fused': '#54A24B', // P5 (2 round-trips)
+  'eager': '#E45756', // before piggyback (3 round-trips)
+  'fused': '#54A24B', // with piggyback (2 round-trips)
 };
 const _armLabel = {
   'eager': 'eager  (BEGIN separado · 3 RTTs)',
@@ -95,7 +95,7 @@ String _render(Map<String, List<double>> p50s, Map<String, List<double>> p95s,
   b.writeln('<rect width="$width" height="${height.toStringAsFixed(0)}" '
       'fill="white"/>');
   b.writeln('<text x="$left" y="28" font-size="16" font-weight="bold">'
-      'BEGIN piggyback (P5) — short-txn A/B · p50 (barra) + reps (ticks) '
+      'BEGIN piggyback — short-txn A/B · p50 (bar) + reps (ticks) '
       '+ p95 (whisker)</text>');
   b.writeln('<text x="$left" y="48" font-size="12" fill="#666">'
       '1×1 warm, interleaved · 5 reps × 5000 · host macOS M4 → PostgreSQL 16 '
@@ -152,8 +152,8 @@ String _render(Map<String, List<double>> p50s, Map<String, List<double>> p95s,
   // Δ annotation.
   b.writeln('<text x="$left" y="${(height - 8).toStringAsFixed(0)}" '
       'font-weight="bold" fill="#54A24B">Δ p50 ${dP50.toStringAsFixed(1)}%   '
-      'Δ mean ${dMean.toStringAsFixed(1)}%   (negativo = fused mais rápido; '
-      'teto teórico −33% ao cortar 1 de 3 RTTs)</text>');
+      'Δ mean ${dMean.toStringAsFixed(1)}%   (negative = fused is faster; '
+      'theoretical ceiling −33% from cutting 1 of 3 RTTs)</text>');
   b.writeln('</svg>');
   return b.toString();
 }

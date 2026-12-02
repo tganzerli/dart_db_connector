@@ -19,7 +19,7 @@ import 'tpcc_prepared_statements.dart';
 class NativeTpccDriver implements TpccDriver {
   final int poolSize;
   final PoolDiagnosticsSink? diagnosticsSink;
-  /// L.v1 toggle. When true, every fresh connection runs
+  /// Prepared-statements toggle. When true, every fresh connection runs
   /// `prepareTpccStatements` at open time, and TPC-C reads use
   /// `EXECUTE stmt(...)` instead of inline SQL.
   final bool preparedStatements;
@@ -43,7 +43,7 @@ class NativeTpccDriver implements TpccDriver {
     );
     await _pool.start();
 
-    // ABI MAJOR 2 (2026-05-20): `PoolConfig.onConnectionOpen` was
+    // Since ABI MAJOR 2: `PoolConfig.onConnectionOpen` was
     // removed because the native pool allocates every conn eagerly
     // at `pool_create` time. We re-prepare statements by walking
     // every conn manually — acquire ALL conns at once (so each

@@ -1,15 +1,16 @@
-/// TPC-C single-isolate-multi-conn benchmark harness — .
+/// TPC-C single-isolate-multi-conn benchmark harness.
 ///
 /// Runs N concurrent "tx slots" inside **one Dart isolate**, sharing a
 /// connection pool of N conns dispatched via `Future.wait`. Bypasses the
 /// multi-isolate harness (`tpcc_multi.dart`) to isolate the contribution
 /// of the isolate boundary itself to the lead-single/lose-multi gap.
 ///
-/// Hypothesis under test: H3 in
+/// Hypothesis under test: the isolate boundary itself accounts for part of the
+/// multi-conn gap.
 ///
 /// Topologies: 1×4, 1×8, 1×16 (configured via `--conns`).
 ///
-/// Drivers: `native` (Dart developed FFI Tier 6) or `postgres` (Dart pkg
+/// Drivers: `native` (this connector, FFI) or `postgres` (Dart pkg
 /// pub.dev 3.5.11) — both share the same `TpccDriver` interface.
 ///
 /// Each slot runs an independent `TpccMix` seeded with `42 + rep*1000 +
@@ -86,7 +87,7 @@ Future<void> main(List<String> args) async {
     }
     await Future.wait(warmupFutures);
 
-    // Measured window. Wall-clock per P10 of `benchmark_protocol_rule`.
+    // Measured window. Throughput is wall-clock, per the benchmark protocol.
     final wall = Stopwatch()..start();
     final slotFutures = <Future<void>>[];
     final perSlotSamples = <List<TpccSample>>[];

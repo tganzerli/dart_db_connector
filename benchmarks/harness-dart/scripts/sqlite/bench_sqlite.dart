@@ -1,9 +1,9 @@
-/// SQLite bench: the DEVELOPED driver (thread-per-conn WAL pool,
+/// SQLite bench: this connector (thread-per-conn WAL pool,
 /// offloads sqlite3_step from the isolate) vs the pub.dev `sqlite3` package
 /// (synchronous, in-isolate FFI). Same libsqlite3 underneath — FFI-vs-FFI.
 ///
 /// The honest question: does offloading to native worker threads let the
-/// event loop parallelise SQLite work? The developed driver should SCALE
+/// event loop parallelise SQLite work? This connector should SCALE
 /// with `--conns` (real WAL reader parallelism across threads); the pub
 /// package cannot (synchronous calls serialise on the single isolate), but
 /// pays no port-hop, so it wins single-op latency at 1×1.

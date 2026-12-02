@@ -1,6 +1,6 @@
 /// YCSB driver for the pure-Dart `mongo_dart` package (pub.dev baseline).
 /// Opens one `Db` per worker so each run-phase loop has its own connection,
-/// matching the developed driver's N-connection topology.
+/// matching this connector's N-connection topology.
 library;
 
 import 'package:mongo_dart/mongo_dart.dart' as m;

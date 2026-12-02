@@ -1,8 +1,8 @@
 /// Generates SVG plots from the TPC-C benchmark CSV.
 ///
-/// Output:
-///   ../docker/bench/outputs/legacy/tpcc-baseline.svg     (latency p50/p95/p99 grouped bars)
-///   ../docker/bench/outputs/legacy/tpcc-baseline-rss.svg (RSS over tx_count)
+/// Output (paths set by the constants below):
+///   tpcc-baseline.svg     (latency p50/p95/p99 grouped bars)
+///   tpcc-baseline-rss.svg (RSS over tx_count)
 ///
 /// SVG instead of PNG so we don't depend on Python+matplotlib
 /// (incompatible Mach-O architecture on this Mac). SVG is academically

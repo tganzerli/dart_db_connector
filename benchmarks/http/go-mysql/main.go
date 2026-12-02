@@ -1,7 +1,7 @@
 // Phase 3 HTTP server — Go (net/http stdlib) + database/sql + go-sql-driver/mysql.
 //
 // Six TechEmpower-style endpoints, same shape as the PG Go server
-// (bench/http/go/main.go) and the Dart Shelf servers. This is the Go MySQL
+// (benchmarks/http/go/main.go) and the Dart Shelf servers. This is the Go MySQL
 // baseline. Pool size from POOL_SIZE env (default 8).
 package main
 

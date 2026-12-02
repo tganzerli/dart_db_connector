@@ -1,9 +1,9 @@
-/// Isolated decode micro-benchmark (task P3, 2026-07-29).
+/// Isolated decode micro-benchmark.
 ///
-/// Measures only the **L6 decode** cost — no network, no Docker, no strict isolation.
+/// Measures only the **decode** cost — no network, no Docker, no strict isolation.
 /// It runs one query, RETAINS the resulting `PGresult`, and then loops
 /// over the decode work in-process, isolating two sub-costs the
-/// codec-plan task (P2) targets:
+/// codec plan targets:
 ///
 ///  1. **metadata build** — what `ResultSet.fromResult` does per query:
 ///     `getColCount` + `getRowCount` + per-column `getFieldName`
@@ -12,21 +12,21 @@
 ///     `getRawLength` + `decodeByOid`.
 ///
 /// Together they approximate `decode_us` from the attribution harness,
-/// but split into "shape setup" vs "per-cell" so P2 knows which to
+/// but split into "shape setup" vs "per-cell" so we know which to
 /// attack. Reported per-resultset, per-row, per-cell (comparable across
 /// shapes).
 ///
 /// The retained `PGresult` is freed exactly once (`clearResult` at the
 /// end), so there is no finalizer double-free from the decode loop.
 ///
-/// **P2 A/B (`--plan-cache on|off`):** the codec-plan task reuses this
+/// **Codec-plan A/B (`--plan-cache on|off`):** the codec plan reuses this
 /// harness to compare the old decode path against the new one on the same
 /// machine. `off` replicates the pre-codec-plan bodies (metadata:
 /// per-col `toDartString` + name→index map; cell: `asTypedList` +
 /// `decodeByOid` switch); `on` exercises the codec plan (metadata:
 /// `PostgresPlanCache` hit; cell: per-column decoder vector + pointer
 /// parsers). Both isolate the decode call (no `ResultRow` allocation) for
-/// a clean A1/A2/A4 delta.
+/// a clean delta.
 ///
 /// Run (from `benchmarks/`):
 ///   dart run scripts/micro_decode.dart --shapes narrow,wide1,wide100 \
@@ -167,7 +167,7 @@ Future<String> _measureShape(PostgresBinding binding,
   final metaNs = swMeta.elapsedMicroseconds * 1000 / iters;
 
   // ── (2) cell decode (N passes over all cells) ──
-  //   ON  : plan decoder vector (A2) + pointer parsers (A4).
+  //   ON  : plan decoder vector + pointer parsers.
   //   OFF : old ResultRow[] path (getRawValue+getRawLength+asTypedList+switch).
   final plan = DecodePlan.buildPostgres(binding, result, cols, binary: false);
   void cellStep() {
@@ -222,8 +222,8 @@ void _metadataBuildOld(
   }
 }
 
-/// NEW cell-decode path: per-column decoder resolved once (A2), parsed
-/// straight from the pointer (A4). Isolates the decode call itself (no
+/// NEW cell-decode path: per-column decoder resolved once, parsed
+/// straight from the pointer. Isolates the decode call itself (no
 /// ResultRow allocation), matching the OLD helper's granularity.
 void _decodeAllCellsNew(PostgresBinding binding, ffi.Pointer<ffi.Void> result,
     DecodePlan plan, int rowCount, int cols) {

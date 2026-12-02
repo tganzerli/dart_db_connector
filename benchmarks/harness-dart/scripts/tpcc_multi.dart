@@ -13,7 +13,7 @@
 ///
 /// Output (appended; pre-delete CSV between drivers if you want
 /// independent files):
-///   ../docker/bench/outputs/legacy/tpcc-multi-isolate.csv  (latency rows + worker_id)
+///   tpcc-multi-isolate.csv  (latency rows + worker_id)
 library;
 
 import 'dart:io';

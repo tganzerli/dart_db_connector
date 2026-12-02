@@ -1,13 +1,13 @@
-/// Bench dedicado: pipeline mode vs sequential para o pattern
-/// `BEGIN + 10× INSERT + COMMIT`. Mede TPS de transações/segundo.
+/// Dedicated bench: pipeline mode vs sequential for the
+/// `BEGIN + 10× INSERT + COMMIT` pattern. Measures transactions per second.
 ///
-/// **v1 limitation:** pipeline descarta result rows. Workload deste
-/// bench é write-only (INSERT command tags), portanto não é afetado.
+/// **v1 limitation:** pipeline discards result rows. This bench's workload
+/// is write-only (INSERT command tags), so it is not affected.
 ///
-/// **Internal-API usage justified:** este bench precisa instanciar
-/// `PostgresBinding` diretamente para chamar `executePipeline` na
-/// camada FFI sem passar pelo pool. marcou os
-/// símbolos `@internal`; suprimimos o warning intencionalmente.
+/// **Internal-API usage justified:** this bench needs to instantiate
+/// `PostgresBinding` directly to call `executePipeline` at the FFI layer
+/// without going through the pool. The package marks these symbols
+/// `@internal`; we suppress the warning intentionally.
 // ignore_for_file: invalid_use_of_internal_member
 library;
 
@@ -22,7 +22,7 @@ const _outputSvg = '../docker/bench/outputs/legacy/pipeline-vs-sequential.svg';
 
 const _reps = 3;
 const _txCount = 1000;
-const _opsPerTx = 10; // 10 INSERTs por transação
+const _opsPerTx = 10; // 10 INSERTs per transaction
 const _totalSqlOpsPerRep = _txCount * (_opsPerTx + 2); // +BEGIN +COMMIT
 
 Future<void> _setup(PostgresConnectionPool pool) async {
@@ -66,7 +66,7 @@ Future<int> _runPipeline(
 }
 
 Future<void> main() async {
-  // : simplified setup via the public API.
+  // Simplified setup via the public API.
   final pool = PostgresConnectionPool(
     PoolConfig(connInfo: connInfo(), minSize: 1, maxSize: 1),
   );
@@ -139,9 +139,9 @@ Future<void> main() async {
   final pipeMean = pipeTpsList.reduce((a, b) => a + b) / pipeTpsList.length;
   final speedup = pipeMean / seqMean;
 
-  print('\n=== Resumo ===');
-  print('sequential TPS médio: ${seqMean.toStringAsFixed(1)}');
-  print('pipeline TPS médio:   ${pipeMean.toStringAsFixed(1)}');
+  print('\n=== Summary ===');
+  print('sequential mean TPS: ${seqMean.toStringAsFixed(1)}');
+  print('pipeline mean TPS:     ${pipeMean.toStringAsFixed(1)}');
   print('speedup pipeline/sequential: ${speedup.toStringAsFixed(2)}×');
 
   // SVG

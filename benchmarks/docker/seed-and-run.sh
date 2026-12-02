@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Wrapper: reset schema + seed + run bench, dentro do container.
-# Os 3 passos compartilham o mesmo POSTGRES_HOST/PORT/etc. via env.
+# Wrapper: reset schema + seed + run bench, inside the container.
+# The 3 steps share the same POSTGRES_HOST/PORT/etc. via env.
 set -euo pipefail
 
 OUTPUT_DIR="${OUTPUT_DIR:-/outputs}"

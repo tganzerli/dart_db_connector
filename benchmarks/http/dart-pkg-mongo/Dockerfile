@@ -30,8 +30,8 @@ RUN dart build cli --target bin/server.dart -o /out
 
 # ─────────── Stage 2: runtime ───────────
 # scratch (not debian-slim): mongo_dart is pure Dart, so the /runtime/ of the
-# dart:stable (ld-linux + libc) basta. Em debian-slim, /lib é symlink
-# (merged-usr) e o COPY /runtime/ falha com "cannot copy to non-directory".
+# dart:stable (ld-linux + libc) is enough. On debian-slim, /lib is a symlink
+# (merged-usr) and COPY /runtime/ fails with "cannot copy to non-directory".
 FROM scratch
 
 # `/runtime/` ships with dart:stable: ld-linux + libc + nsswitch.conf

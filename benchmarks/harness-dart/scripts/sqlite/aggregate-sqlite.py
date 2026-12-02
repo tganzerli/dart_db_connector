@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Aggregate the  (SQLite) robust battery with the SAME methodology as
-docker/bench/aggregate-2env.py (PG  / MySQL-Mongo 2env):
+Aggregate the SQLite robust battery with the SAME methodology as
+docker/aggregate-driver.py (the Postgres / MySQL / Mongo batteries):
 
   - Statistical unit = per-SESSION throughput (mean of that session's reps).
   - N sessions -> mean, sd, cv%, CI95 via Student-t (df = n-1).
   - Welch t-test + exact Mann-Whitney on ADJACENT ranked pairs within each
-    (workload, topology) group (here the two drivers: developed vs pub sqlite3).
-  - p50/p95/p99 + tail_ratio (p99/p50) + P13 flag (>10) from the per-op
+    (workload, topology) group (here the two drivers: this connector vs pub sqlite3).
+  - p50/p95/p99 + tail_ratio (p99/p50) + heavy-tail flag (p99 more than 10x the p50) from the per-op
     latency_us in the CSVs, pooled per (driver, topology, workload, tx_type).
 
 Throughput comes from the harness stdout captured in run.out:
@@ -145,7 +145,7 @@ def main():
     outdir = sys.argv[1]
     runout = os.path.join(outdir, 'run.out')
     if not os.path.exists(runout):
-        print(f"[erro] {runout} não encontrado"); sys.exit(1)
+        print(f"[error] {runout} not found"); sys.exit(1)
     data = parse(runout)
 
     # per-combo per-session value = mean of that session's reps
@@ -174,7 +174,7 @@ def main():
             if not arr: continue
             p50, p95, p99 = pct(arr, .5), pct(arr, .95), pct(arr, .99)
             ratio = p99 / p50 if p50 else 0
-            flag = "P13" if ratio > 10 else ""
+            flag = "P13" if ratio > 10 else ""  # P13 = heavy-tail flag written to the CSV
             f.write(f"{drv},{topo},{wl},{tx},{len(arr)},{p50},{p95},{p99},{ratio:.1f},{flag}\n")
 
     # ---- significance: adjacent ranked pairs within each (workload, topo) ----
@@ -199,7 +199,7 @@ def main():
     for r in sorted(rows, key=lambda x: (x[2], x[1], -x[4])):
         print(f"  {r[2]:<6} {r[1]:<5} {r[0]:<14} "
               f"n={r[3]} mean={r[4]:8.0f} cv={r[6]:4.1f}% ci95=[{r[7]:.0f},{r[8]:.0f}]")
-    print("\n=== cauda (tail_ratio p99/p50; flag P13 se >10) ===")
+    print("\n=== tail (tail_ratio p99/p50; heavy-tail flag if >10) ===")
     worst = {}
     for (drv, topo, wl, tx), arr in lat.items():
         p50, p99 = pct(arr, .5), pct(arr, .99)
@@ -207,9 +207,9 @@ def main():
         k = (drv, topo, wl)
         if k not in worst or ratio > worst[k]: worst[k] = ratio
     for (drv, topo, wl), ratio in sorted(worst.items()):
-        flag = "⚑ P13" if ratio > 10 else "ok"
+        flag = "⚑ heavy tail" if ratio > 10 else "ok"
         print(f"  {wl:<6} {topo:<5} {drv:<14} tail_ratio={ratio:6.1f}  {flag}")
-    print(f"\n[ok] escrito: {stats_path}\n           {p99_path}\n           {sig_path}")
+    print(f"\n[ok] written: {stats_path}\n           {p99_path}\n           {sig_path}")
 
 if __name__ == '__main__':
     main()

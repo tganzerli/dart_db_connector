@@ -2,27 +2,26 @@
 # FINAL ROBUST cross-language TPC-C bench under STRICT ISOLATION with
 # N independent sessions per (driver × topology).
 #
-# Difference vs run-driver-postgres.sh (May delivery — kept intact for history):
+# Differences from the earlier single-session version of this script:
 #   1. OUTER loop over SESSIONS_PER_COMBO. Order is session → driver → topology,
 #      so every driver is sampled across the WHOLE temporal window (closes the
-#      temporal-gap threat #11 of the May bench page). Driver order is rotated
+#      temporal-gap threat). Driver order is rotated
 #      deterministically per session to balance ordering effects (no RNG).
 #   2. Each session's stdout is tee'd to <stem>_s<N>.log — wall-clock TPS lives
 #      ONLY in stdout (the metrics CSV has no TPS column). Extracted later
 #      by extract-throughput.sh.
 #   3. Per-session CSVs (suffix _s<N>) — nothing is overwritten.
 #   4. Dart 1×1 uses bench_tpcc_single_isolate --conns 1 (TRUE 1×1, matches the
-#      other drivers' --workers 1 --conns-per-worker 1 and the post-fix
-#      re-baseline 612.6 TPS), NOT the default bench_tpcc_small (fixed 4-conn
-#      pool = NOT 1×1). See execution log D1.
+#      other drivers' --workers 1 --conns-per-worker 1), NOT the default
+#      bench_tpcc_small (fixed 4-conn pool = NOT 1×1).
 #   5. Persistence sanity per Dart session (orders/new_order/order_line > 0) —
-#      guards against the pre-fix degenerate-load artifact (execution log ress. 1).
+#      guards against a degenerate-load artifact (empty write-set).
 #
 # Sessions total: SESSIONS_PER_COMBO × 7 drivers × 2 topologies.
-#   Chosen config (2026-07-30): SESSIONS_PER_COMBO=5 REPS=5 TX_COUNT=10000
+#   Full config: SESSIONS_PER_COMBO=5 REPS=5 TX_COUNT=10000
 #   → 70 isolated sessions, ~4–6 h wall-clock, 3.5M samples.
 #
-# Build first (Dart developed post-fix; native-lib COPY cache caveat → --no-cache):
+# Build first (Dart connector; native-lib COPY cache caveat → --no-cache):
 #   docker compose -f compose.postgres.yml build --no-cache bench-dart
 #   docker compose -f compose.postgres.yml build bench-go bench-node bench-python bench-rust bench-java
 #
@@ -93,8 +92,8 @@ persistence_check() {
     2>&1 | tee -a "$logfile"
 }
 
-# ── Dart developed (FFI) ────────────────────────────────────────────
-# 1×1 = TRUE 1×1 via bench_tpcc_single_isolate --conns 1 (D1). 4×4 = multi.
+# ── Dart connector (FFI) ────────────────────────────────────────────
+# 1×1 = TRUE 1×1 via bench_tpcc_single_isolate --conns 1 4×4 = multi.
 run_dart() {
   local topo="$1" out="$2"
   rm -f "$OUTDIR/$out.csv" "$OUTDIR/$out.log"

@@ -8,7 +8,7 @@ import 'tpcc_driver.dart';
 
 /// Configurable via `TPCC_WAREHOUSES` env (default 3). Used by both the
 /// seed and the workload generator — MUST match in any given session.
-/// .2.a (2026-05-20) added the env knob to test the row-contention
+/// The env knob exists to test the row-contention
 /// mitigation hypothesis: low warehouse count concentrates updates on
 /// ~30 hot rows; higher counts dilute the lock queue.
 final int kWarehouses =

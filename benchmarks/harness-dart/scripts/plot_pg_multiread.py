@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
-"""Plot para o benchmark F1b-PG (multi-read no Postgres).
+"""Plot for the Postgres multi-read benchmark (read batching).
 
-Lê os 4 CSVs A/B da run isolada P18 (developed vs multiread × 1x1/4x4)
-em docker/bench/outputs/ e produz um PNG com dois painéis:
+Reads the 4 A/B CSVs of the isolated run (sequential baseline vs multiread
+x 1x1/4x4) from the outputs directory and produces a PNG with two panels:
 
-  1. Latência p50/p95/p99 por (topologia × driver) — agregada sobre
-     todas as transações bem-sucedidas.
-  2. Latência p50/p99 só do newOrder (a transação com mais reads, onde
-     a alavanca F1b concentra o efeito).
+  1. p50/p95/p99 latency per (topology x driver), aggregated over all
+     successful transactions.
+  2. p50/p99 latency for newOrder only (the transaction with the most
+     reads, where the read-batching lever concentrates its effect).
 
-Reprodutível: roda sobre os CSVs versionados. TPS (não está no CSV — o
-harness o imprime no stdout) é reportado na página do benchmark a partir
-do log da run, não aqui.
+Reproducible: runs over the versioned CSVs. TPS (not in the CSV; the
+harness prints it to stdout) is taken from the run log, not from here.
 
-Uso:
+Usage:
     python3 scripts/plot_pg_multiread.py \
-        --outputs ../docker/bench/outputs \
-        --out ../docker/bench/outputs/pg_multiread.png
+        --outputs <outputs-dir> \
+        --out <outputs-dir>/pg_multiread.png
 """
 import argparse
 import csv
@@ -34,7 +33,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 # isolated_dart-developed_*.csv artifacts.
 DRIVERS = [
     ("developed", "sequential (baseline)"),
-    ("multiread", "multi-read (F1b)"),
+    ("multiread", "multi-read (read batching)"),
 ]
 TOPOS = ["1x1", "4x4"]
 
@@ -47,13 +46,13 @@ def percentile(sorted_vals, q):
 
 
 def load(outputs_dir):
-    """Retorna latencies[driver_key][topo][tx_type] = [latency_us...] (só sucesso)."""
+    """Returns latencies[driver_key][topo][tx_type] = [latency_us...] (successes only)."""
     data = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     for driver_key, _ in DRIVERS:
         for topo in TOPOS:
             path = os.path.join(outputs_dir, f"pg_multiread_{driver_key}_{topo}.csv")
             if not os.path.exists(path):
-                print(f"[warn] ausente: {path}")
+                print(f"[warn] missing: {path}")
                 continue
             with open(path, newline="") as f:
                 for row in csv.DictReader(f):
@@ -85,7 +84,7 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
     colors = {"developed": "#8892a6", "multiread": "#2f6fb0"}
 
-    # ── Painel 1: p50/p95/p99 agregado por topologia ──
+    # ── Panel 1: aggregated p50/p95/p99 per topology ──
     ax = axes[0]
     metrics = ["p50", "p95", "p99"]
     qmap = {"p50": 0.50, "p95": 0.95, "p99": 0.99}
@@ -112,12 +111,12 @@ def main():
             )
     ax.set_xticks(list(x))
     ax.set_xticklabels(metrics)
-    ax.set_ylabel("latência (ms)")
-    ax.set_title("Latência agregada (todas as transações)")
+    ax.set_ylabel("latency (ms)")
+    ax.set_title("Aggregated latency (all transactions)")
     ax.legend(fontsize=8)
     ax.grid(axis="y", alpha=0.3)
 
-    # ── Painel 2: newOrder p50/p99 por topologia ──
+    # ── Panel 2: newOrder p50/p99 per topology ──
     ax = axes[1]
     metrics2 = ["p50", "p99"]
     x2 = range(len(TOPOS))
@@ -137,14 +136,14 @@ def main():
                label=f"{dlabel} p99", edgecolor="white", linewidth=0.5)
     ax.set_xticks(list(x2))
     ax.set_xticklabels(TOPOS)
-    ax.set_xlabel("topologia (isolates × conns)")
-    ax.set_ylabel("latência newOrder (ms)")
-    ax.set_title("newOrder: p50 (sólido) + p99 (translúcido)")
+    ax.set_xlabel("topology (isolates × conns)")
+    ax.set_ylabel("newOrder latency (ms)")
+    ax.set_title("newOrder: p50 (solid) + p99 (translucent)")
     ax.legend(fontsize=8)
     ax.grid(axis="y", alpha=0.3)
 
     fig.suptitle(
-        "F1b-PG — multi-read no Postgres (P18, 5 reps × 5000 tx)",
+        "Postgres multi-read (read batching), 5 reps × 5000 tx",
         fontsize=13,
         fontweight="bold",
     )

@@ -143,7 +143,7 @@ func main() {
 
 // runWriteHeavyGo mirrors the Dart write-heavy run phase: each goroutine
 // inserts a DISJOINT range of new documents, unitary (batch==1) or bulk
-// (batch>1, InsertMany — the F1 lever). Throughput is documents/sec by
+// (batch>1, InsertMany, the bulk-insert lever). Throughput is documents/sec by
 // wall-clock. _ids are unique across (rep, worker) so no drop is needed.
 func runWriteHeavyGo(ctx context.Context, coll *mongo.Collection,
 	conns, ops, reps, warmup, batch int, driver, topology, csvPath string) {

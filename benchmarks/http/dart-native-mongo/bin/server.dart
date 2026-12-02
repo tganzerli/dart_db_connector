@@ -1,9 +1,9 @@
 /// HTTP MySQL/MongoDB benchmark HTTP server — Dart (Shelf) + dart_db_connector MongoDB (FFI over
-/// libmongoc). DB-backed endpoints adaptados à semântica de documento.
+/// libmongoc). DB-backed endpoints adapted to document semantics.
 ///
-/// Endpoints medidos: /db (findOne por _id), /queries (N findOne), /updates
+/// Measured endpoints: /db (findOne by _id), /queries (N findOne), /updates
 /// (N updateOne), /fortunes (find all). Mirrors dart-native/bin/server.dart,
-/// trocando SQL por operações tipadas de coleção (MongoCollection).
+/// replacing SQL with typed collection operations (MongoCollection).
 library;
 
 import 'dart:convert';

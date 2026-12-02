@@ -10,15 +10,15 @@
 #
 # Drivers: dart-developed (libnative_mongo), dart-pkg (mongo_dart pub.dev),
 #          go (mongo-go-driver). Workloads: C (read-only), A (50/50), W
-#          (write-heavy insert — F1-Mongo bulk lever). For W, each batch size
+#          (write-heavy insert, bulk-insert lever). For W, each batch size
 #          in BATCHES runs as its own isolated session (batch=1 = unitary
 #          insertOne baseline; batch>1 = insertMany bulk).
 # Topologies: 1x1 (1 conn), 4x4 (16 conns). Key dist: uniform (fair cross-lang).
-# Output: docker/bench/outputs/mongo_<driver>_<workload>_<topo>.csv
+# Output: outputs/mongo_<driver>_<workload>_<topo>.csv
 #         (write-heavy: mongo_<driver>_W_<topo>_b<batch>.csv)
 #
-# Usage: cd docker/bench && bash run-driver-mongo.sh
-#   write-heavy F1 run: WORKLOADS_OVERRIDE="W" BATCH="1 100" bash run-driver-mongo.sh
+# Usage: cd benchmarks/docker && bash run-driver-mongo.sh
+#   write-heavy bulk-insert run: WORKLOADS_OVERRIDE="W" BATCH="1 100" bash run-driver-mongo.sh
 # Env: OPS (40000), RECORDS (10000), REPS (3), DIST (uniform), BATCH ("1"),
 #      OUTDIR (./outputs)
 

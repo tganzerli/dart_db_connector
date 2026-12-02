@@ -1,7 +1,7 @@
 // Phase 3 HTTP server — Go (net/http stdlib) + MongoDB (official mongo-driver).
 //
 // The MongoDB Go baseline. Six TechEmpower-style endpoints, same shapes as the
-// PG Go server (bench/http/go/main.go) and the Dart Shelf servers.
+// PG Go server (benchmarks/http/go/main.go) and the Dart Shelf servers.
 // Pool size from POOL_SIZE env (default 8).
 package main
 

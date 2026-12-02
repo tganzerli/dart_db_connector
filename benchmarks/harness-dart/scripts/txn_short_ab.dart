@@ -1,18 +1,18 @@
-/// Short-transaction A/B micro-benchmark for BEGIN piggyback (P5).
+/// Short-transaction A/B micro-benchmark for BEGIN piggyback.
 ///
 /// Measures the per-transaction wall-clock of a **short** Postgres
 /// transaction (`BEGIN; <one Simple statement>; COMMIT`) under two arms:
 ///
-///   - `eager`  — the pre-P5 shape: a dedicated `BEGIN` round-trip,
+///   - `eager`  — the pre-piggyback shape: a dedicated `BEGIN` round-trip,
 ///                then the statement, then `COMMIT` (3 round-trips).
-///   - `fused`  — P5: `withTransaction`, which defers the BEGIN and
+///   - `fused`  — BEGIN piggyback: `withTransaction`, which defers the BEGIN and
 ///                fuses it into the first Simple statement (2 round-trips).
 ///
 /// Both arms run in the SAME process on the SAME warm 1×1 pool, so the
 /// only difference is the BEGIN fusion — a clean isolation of the lever
 /// (better than an A/B across git checkouts, which would also vary build
 /// noise). Arms are interleaved per rep (order flips each rep) to cancel
-/// drift, with a discarded warmup, per the P4 benchmarking lesson.
+/// drift, with a discarded warmup.
 ///
 /// Run (from `benchmarks/`):
 ///   export DART_DB_CONNECTOR_NATIVE_LIB_PATH=/abs/path/libnative_db.dylib
@@ -35,7 +35,7 @@ import 'tpcc/metrics.dart' show percentiles;
 
 const _body = 'SELECT 1';
 
-/// Pre-P5 shape: eager standalone BEGIN, statement, COMMIT (3 RTTs).
+/// Pre-piggyback shape: eager standalone BEGIN, statement, COMMIT (3 RTTs).
 /// Mirrors `withTransactionOn` but forces a dedicated BEGIN dispatch.
 Future<void> _eagerTxn(PostgresConnectionPool pool,
     Future<void> Function(QueryExecutor) body) async {
@@ -55,7 +55,7 @@ Future<void> _eagerTxn(PostgresConnectionPool pool,
   }
 }
 
-/// P5 shape: deferred + fused BEGIN via the public `withTransaction`.
+/// Piggyback shape: deferred + fused BEGIN via the public `withTransaction`.
 Future<void> _fusedTxn(
     PostgresConnectionPool pool, Future<void> Function(QueryExecutor) body) {
   return withTransaction(pool, (exec) async {

@@ -2,16 +2,16 @@
 """Plot the HTTP end-to-end results. SVG is emitted by hand rather than via
 matplotlib, which avoids an architecture-specific toolchain dependency.
 
-Lê agg_http_stats.csv (stack,endpoint,topology,vcpu,n_sessions,mean_rps,sd,
-cv_pct,ci95_lo,ci95_hi,mean_p99_us). Para um (topology,vcpu) alvo, emite:
-  - http_rps_<ep>.svg  : barras horizontais rps por stack (±IC95), por endpoint.
-  - http_p99_<ep>.svg  : barras horizontais p99 (ms) por stack, por endpoint.
+Reads agg_http_stats.csv (stack,endpoint,topology,vcpu,n_sessions,mean_rps,sd,
+cv_pct,ci95_lo,ci95_hi,mean_p99_us). For a target (topology,vcpu), emits:
+  - http_rps_<ep>.svg  : horizontal bars of rps per stack (±CI95), per endpoint.
+  - http_p99_<ep>.svg  : horizontal bars of p99 (ms) per stack, per endpoint.
 
-Uso: python3 plot-http.py <agg_stats.csv> <outdir> <topology> <vcpu>
+Usage: python3 plot-http.py <agg_stats.csv> <outdir> <topology> <vcpu>
 """
 import sys, csv, os
 
-# Okabe-Ito (colorblind-safe), consistente com plot-driver.py nos 3 primeiros.
+# Okabe-Ito (colorblind-safe), consistent with plot-driver.py for the first 3.
 COLOR = {
     'dart-native': '#0072B2', 'dart-pkg': '#56B4E9', 'go': '#009E73',
     'rust': '#D55E00', 'node': '#E69F00', 'python': '#CC79A7', 'java': '#666666',
@@ -33,11 +33,11 @@ def fmt(v):
 
 
 def hbars(title, rows, unit, out_path):
-    """rows: list of (stack, value, lo, hi) já ordenada desc por value."""
+    """rows: list of (stack, value, lo, hi) already sorted by value, descending."""
     W, rowh, top, left, right = 720, 34, 64, 190, 90
     H = top + rowh * len(rows) + 30
     pw = W - left - right
-    maxv = max((r[3] for r in rows), default=1) or 1  # usa hi p/ caber o whisker
+    maxv = max((r[3] for r in rows), default=1) or 1  # uses hi so the whisker fits
     L = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">',
          f'<rect width="{W}" height="{H}" fill="white"/>',
          f'<text x="{left}" y="30" font-size="18" font-weight="700">{esc(title)}</text>',
@@ -48,7 +48,7 @@ def hbars(title, rows, unit, out_path):
         c = COLOR.get(stack, '#999')
         L.append(f'<text x="{left-10}" y="{y+rowh/2+4}" font-size="12.5" text-anchor="end">{esc(LABEL.get(stack,stack))}</text>')
         L.append(f'<rect x="{left}" y="{y+6}" width="{bw:.1f}" height="{rowh-14}" fill="{c}" rx="2"/>')
-        # whisker IC95
+        # CI95 whisker
         xlo, xhi = left + pw*(float(lo)/maxv), left + pw*(float(hi)/maxv)
         ym = y + rowh/2
         L.append(f'<line x1="{xlo:.1f}" y1="{ym}" x2="{xhi:.1f}" y2="{ym}" stroke="#333" stroke-width="1.3"/>')
@@ -75,13 +75,13 @@ def main():
         made.append(hbars(f'/{ep} — throughput (pool={topo}, {vcpu} vCPU)', rr,
                           'requests/s - bar = mean across sessions, whisker = CI95',
                           os.path.join(outdir, f'http_rps_{ep}.svg')))
-        # p99 (ms) — menor é melhor
+        # p99 (ms): lower is better
         pp = sorted([(r['stack'], float(r['mean_p99_us'])/1000.0, float(r['mean_p99_us'])/1000.0, float(r['mean_p99_us'])/1000.0) for r in sub],
                     key=lambda t: t[1])
         made.append(hbars(f'/{ep} — cauda p99 (pool={topo}, {vcpu} vCPU)', pp,
                           'p99 latency in ms - lower is better',
                           os.path.join(outdir, f'http_p99_{ep}.svg')))
-    print(f'[plot-http] {len(made)} SVGs em {outdir} (topo={topo}, vcpu={vcpu})')
+    print(f'[plot-http] {len(made)} SVGs in {outdir} (topo={topo}, vcpu={vcpu})')
     for m in made:
         print('  ', m)
 

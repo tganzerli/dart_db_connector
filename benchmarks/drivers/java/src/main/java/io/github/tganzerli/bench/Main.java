@@ -71,8 +71,8 @@ public class Main {
 
     static List<Sample> workerRun(int workerId, int repId, int txCount, int warmup, long seed,
                                   String url, String user, String pass) throws Exception {
-        // 1 conn por worker (cpw=1) — para cpw>1, Java teria que multiplexar, mas o pattern
-        // do bench tem 1 conn por worker numa pool externa. Mantemos 1 conn por thread.
+        // 1 conn per worker (cpw=1). For cpw>1, Java would have to multiplex, but the bench
+        // pattern uses 1 conn per worker from an external pool. We keep 1 conn per thread.
         try (Connection conn = DriverManager.getConnection(url, user, pass)) {
             Mix mix = new Mix(seed);
             for (int i = 0; i < warmup; i++) {

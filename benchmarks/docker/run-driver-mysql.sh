@@ -11,9 +11,9 @@
 #
 # Drivers: dart-developed (libnative_mysql), dart-pkg (mysql_client pub.dev),
 #          go (go-sql-driver/mysql). Topologies: 1x1 (1 conn) and 4x4 (16 conns).
-# Output: docker/bench/outputs/mysql_<driver>_<topo>.csv
+# Output: outputs/mysql_<driver>_<topo>.csv
 #
-# Usage: cd docker/bench && bash run-driver-mysql.sh
+# Usage: cd benchmarks/docker && bash run-driver-mysql.sh
 # Env: TX_COUNT (5000), REPS (3), TPCC_WAREHOUSES (3), OUTDIR (./outputs)
 
 set -euo pipefail
@@ -43,8 +43,8 @@ wait_mysql_healthy() {
   echo "[error] mysql not healthy in ${timeout}s" >&2; return 1
 }
 
-# Apply schema (as bench user) then seed the base data via the developed
-# driver's seed-only mode. Runs inside the bench-dart-mysql container.
+# Apply schema (as bench user) then seed the base data via the connector's
+# seed-only mode. Runs inside the bench-dart-mysql container.
 seed_db() {
   $COMPOSE run --rm --entrypoint /bin/bash bench-dart-mysql -c \
     "mysql --skip-ssl -h mysql -u bench -p123 teste < /app/tpcc_schema_mysql.sql \

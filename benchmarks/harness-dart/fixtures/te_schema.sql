@@ -12,9 +12,8 @@
 -- Identifiers in lowercase per TechEmpower convention (Postgres folds
 -- unquoted identifiers to lowercase anyway).
 --
--- The `pg_stat_statements` extension is required for the Phase 3 bench
--- to instrument the Extended Protocol gap (see
--- [[cross-cutting/parameter-binding-gap-analysis]] §5). The Postgres
+-- The `pg_stat_statements` extension is required for the bench
+-- to instrument the Extended Protocol gap. The Postgres
 -- container loads it via `shared_preload_libraries`; here we just
 -- CREATE EXTENSION so the catalog has it ready.
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;

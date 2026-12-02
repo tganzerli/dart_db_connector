@@ -1,9 +1,9 @@
-/// Worker-isolate function for the pool-diagnostics-instrumentation
-/// benchmark (task J). Mirrors [multi_worker] but emits per-tx
+/// Worker-isolate function for the pool-diagnostics
+/// benchmark. Mirrors [multi_worker] but emits per-tx
 /// [TxDiagnostics] records alongside the regular [TpccSample]s.
 ///
 /// Only the native driver is supported here (postgres-pkg is not the
-/// subject of task J).
+/// subject of this benchmark).
 library;
 
 import 'dart:io';

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Statistical aggregator for the final robust cross-language TPC-C bench.
+"""Statistical aggregator for the robust cross-language TPC-C bench.
 
-
-Inputs (from docker/bench/outputs/):
+Inputs (from the outputs directory):
   - robust_tps.csv                        (driver,topology,session,rep,tps)
   - robust_<driver>_<topo>_s<N>.csv       (run_id,driver,tx_type,latency_us,success,worker_id,topology)
 
 Statistical unit for inter-session inference = the SESSION MEAN TPS (mean of a
-session's reps). The threats this bench closes (#2/#7/#11 of the May page) are
-all inter-session, so reps within a session are NOT independent replicates.
+session's reps). The threats this bench closes (single-session variance,
+temporal gaps between drivers) are all inter-session, so reps within a session
+are NOT independent replicates.
 
 Outputs (stdout tables + versioned CSVs):
   - robust_tps_stats.csv       driver,topology,n_sessions,mean_tps,sd_tps,cv_pct,ci95_lo,ci95_hi
   - robust_p99_stats.csv       driver,topology,tx_type,n,p50,p95,p99,tail_ratio,flag
   - robust_significance.csv    topology,pair,mean_a,mean_b,delta_pct,welch_t,welch_df,welch_p,mw_u,mw_p,verdict
 
-Pure stdlib (no scipy/matplotlib — arm64 lesson, benchmark_protocol_rule §4.7):
+Pure stdlib (no scipy/matplotlib, to avoid architecture-specific toolchain dependencies):
   - normal CDF via math.erf
   - Student-t two-sided p via regularized incomplete beta (continued fraction)
   - Mann-Whitney U exact null distribution by rank enumeration (n≤~10)
@@ -36,7 +36,7 @@ TX_ORDER = ["newOrder", "payment", "orderStatus", "delivery", "stockLevel"]
 
 # driver display order / labels
 DRIVERS = [
-    ("dart-developed", "Dart developed"),
+    ("dart-developed", "Dart developed"),  # label also written to CSVs; keep as is
     ("dart-pkg", "Dart Pkg 3.5.11"),
     ("go", "Go pgx"),
     ("node", "Node postgres.js"),
@@ -265,6 +265,9 @@ def main():
             t, df, wp = welch_ttest(a, b)
             u, mp = mannwhitney_exact(a, b)
             delta = 100 * (sa["mean"] - sb["mean"]) / sb["mean"]
+            # Verdict values are written to the CSV as-is (Portuguese):
+            # "distinguível" = distinguishable, "indistinguível (noise floor)" =
+            # indistinguishable (within the noise floor).
             verdict = ("distinguível" if (wp < 0.05 and mp < 0.05)
                        else "indistinguível (noise floor)")
             sig_rows.append([topo, f"{LABEL[da]} vs {LABEL[db]}",
@@ -285,7 +288,7 @@ def main():
         for dkey, s in ranked:
             print(f"  {LABEL[dkey]:22s} {s['mean']:7.1f}  ± {s['hi']-s['mean']:5.1f}"
                   f"  (CV {s['cv']:4.1f}%, n={s['n']})")
-    print("\n=== Significância (pares adjacentes no ranking) ===")
+    print("\n=== Significance (adjacent pairs in the ranking) ===")
     for r in sig_rows:
         print(f"  [{r[0]}] {r[1]:40s} Δ{r[4]}%  Welch p={r[7]}  MW p={r[9]}  → {r[10]}")
 

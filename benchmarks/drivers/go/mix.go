@@ -55,7 +55,7 @@ type OrderStatusParams struct{ WID, DID, CID int }
 type DeliveryParams struct{ WID, CarrierID int }
 type StockLevelParams struct{ WID, DID, Threshold int }
 
-// TpccMix mirrors `benchmarks/scripts/tpcc/mix.dart`.
+// TpccMix mirrors `benchmarks/harness-dart/scripts/tpcc/mix.dart`.
 type TpccMix struct {
 	rng *rand.Rand
 }

@@ -32,7 +32,7 @@ COPY benchmarks/http/dart-native/pubspec.* /build/benchmarks/http/dart-native/
 
 # Resolve dart_db_connector + the server's pubspec in two cache-friendly
 # layers. `dart pub get` against the path-dep needs lib/ structure to
-# pick up the package; we provide a minimal stub of `dart/lib/` to
+# pick up the package; we provide a minimal stub of the package `lib/` to
 # satisfy that without invalidating the cache when only sources change.
 # (Once we copy the real lib/ below, `dart pub get --offline` picks up
 #  the actual code without re-fetching anything.)
@@ -55,7 +55,7 @@ RUN cd /build/packages/dart_db_connector && dart pub get --offline \
     && cd /build/benchmarks/harness-dart/http/dart-native && dart pub get --offline
 
 # 3) libnative_db.so (Linux, current arch). PG-only: toggle the MySQL/Mongo/
-# SQLite drivers OFF (added to CMakeLists in July F4.*; this PG HTTP image only
+# SQLite drivers OFF (added to CMakeLists later; this PG HTTP image only
 # ships libpq-dev, so building them would FATAL on mysql_config/libmongoc).
 RUN cd /build/packages/dart_db_connector/native/c \
     && cmake -B build -S . -DCMAKE_BUILD_TYPE=Release \

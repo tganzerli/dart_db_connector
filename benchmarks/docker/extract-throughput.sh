@@ -4,13 +4,13 @@
 #
 # TPS lives ONLY in runner stdout (metrics.dart CSV has no TPS column). The
 # robust runner tee's every session to <stem>_s<N>.log; here we parse the
-# per-rep lines. All 7 harnesses share the vocabulary (execution log D2):
+# per-rep lines. All 7 harnesses share the vocabulary:
 #   [rep <N>] ... tps=<float>
 #   TPS avg across reps: <float>   (aggregate — session mean; recomputed here)
 #
 # Filename shape: robust_<driver>_<topo>_s<N>.log  (driver has no '_').
 #
-# Usage: cd docker/bench && bash extract-throughput.sh [OUTDIR]
+# Usage: cd benchmarks/docker && bash extract-throughput.sh [OUTDIR]
 # Output: $OUTDIR/robust_tps.csv
 
 set -euo pipefail

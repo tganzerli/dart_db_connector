@@ -1,13 +1,13 @@
-/// Micro-benchmark do overhead FFI Dart ↔ libnative_db.
+/// Micro-benchmark of the Dart ↔ libnative_db FFI overhead.
 ///
-/// Quantifica o custo intrínseco de cada chamada FFI da PostgresBinding
-/// vs uma baseline `getpid()` (syscall trivial via FFI raw lookup). O
-/// "overhead vs baseline" isola o custo de marshalling Dart-vs-C do
-/// custo da função libpq por trás de cada símbolo.
+/// Quantifies the intrinsic cost of each FFI call of the PostgresBinding
+/// against a `getpid()` baseline (a trivial syscall via raw FFI lookup). The
+/// "overhead vs baseline" separates the Dart-vs-C marshalling cost from the
+/// cost of the libpq function behind each symbol.
 ///
-/// Sustenta/refuta a hipótese de [[benchmarks/tpcc-multi-isolate]]
-/// §"Por que o postgres package fica até melhor em multi?" (FFI overhead
-/// ~50-100 ns/call amplifica sob carga).
+/// Tests the hypothesis that the FFI overhead (~50-100 ns/call) is amplified
+/// under load, which would explain why the `postgres` package does even
+/// slightly better in the multi-isolate topology.
 ///
 /// Run:
 ///   cd benchmarks && dart run scripts/micro_ffi.dart
@@ -15,7 +15,7 @@
 /// **Internal-API usage justified:** this benchmark measures FFI
 /// primitives directly (timing `loadNativeDb`, `PostgresBinding` lookups,
 /// raw `Pointer<Void>` calls). It cannot be expressed through the public
-/// `PostgresConnectionPool` API by design. marked
+/// `PostgresConnectionPool` API by design. The package marks
 /// these symbols `@internal`; we suppress the package-boundary warning
 /// here intentionally — this script is academic, not consumer code.
 // ignore_for_file: invalid_use_of_internal_member
@@ -260,8 +260,8 @@ Future<void> main() async {
   // ── Output ───────────────────────────────────────────────
   final baselineNs = results.firstWhere((r) => r.symbol == 'baseline_getpid').meanNs;
 
-  print('\n=== Resultados ===');
-  print('Símbolo                    Cat     N        mean_ns   p50_ns  p99_ns  overhead_vs_baseline');
+  print('\n=== Results ===');
+  print('Symbol                    Cat     N        mean_ns   p50_ns  p99_ns  overhead_vs_baseline');
   print('-' * 95);
   for (final r in results) {
     final overhead = r.meanNs - baselineNs;
@@ -306,7 +306,7 @@ String _renderSvg(List<_Result> results, double baselineNs) {
   svg.writeln(
       '<text x="${w / 2}" y="28" text-anchor="middle" font-size="18" font-weight="bold">Micro-bench FFI overhead (mean ns/call)</text>');
   svg.writeln(
-      '<text x="${w / 2}" y="48" text-anchor="middle" font-size="11" fill="#555">14 símbolos · baseline = getpid() syscall · macOS arm64 · Dart JIT mode</text>');
+      '<text x="${w / 2}" y="48" text-anchor="middle" font-size="11" fill="#555">14 symbols · baseline = getpid() syscall · macOS arm64 · Dart JIT mode</text>');
 
   final chartTop = 75.0;
   final chartBottom = h - 120.0;

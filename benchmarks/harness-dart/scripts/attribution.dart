@@ -1,9 +1,9 @@
-/// `driver_us` attribution harness (task P3, 2026-07-29).
+/// `driver_us` attribution harness.
 ///
 /// Decomposes the driver-side wall-clock of a query into three phases —
 /// **submit / wait / decode** (see `QueryPhases`) — across two result
-/// shapes and two topologies, so the codec-plan task (P2) knows which
-/// phase to attack first. Uses the opt-in `QueryPhaseSink` on
+/// shapes and two topologies, so we know which
+/// phase to optimize first. Uses the opt-in `QueryPhaseSink` on
 /// `PostgresQueryExecutor`; no ABI change, no TPS-vs-driver claim — this
 /// is a **relative** attribution, not a cross-driver comparison.
 ///
@@ -184,7 +184,7 @@ void _emitPhase(String shape, String topo, String phase, List<int> samples,
 /// no measurable penalty. The two configs are **interleaved** across
 /// reps and reported by **median TPS** so warmup-order bias cancels.
 ///
-/// Caveat (recorded in the page): at 1×1 the query wall-clock is
+/// Caveat (recorded in the benchmark report): at 1×1 the query wall-clock is
 /// dominated by the ~round-trip `wait` phase (~200µs); the sink's cost is
 /// a few `Stopwatch` reads (sub-µs) on the submit/decode CPU (~3µs), so
 /// any wall-clock delta here is within run-to-run noise by construction.

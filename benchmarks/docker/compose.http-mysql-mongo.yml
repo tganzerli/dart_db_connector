@@ -6,8 +6,8 @@ name: ddc-bench-1b
 # (DB_CPUS/HTTP_CPUS/POOL_SIZE), same pattern as compose.postgres.yml.
 # Databases run on tmpfs, since strict isolation tears the volume down between
 # sessions anyway. Auth and version settings below are required so that:
-#   mysql:8.4 + --mysql-native-password=ON + --authentication-policy=... para o
-#   mysql_client pure-Dart autenticar sobre plaintext.
+#   mysql:8.4 + --mysql-native-password=ON + --authentication-policy=... so the
+#   pure-Dart mysql_client can authenticate over plaintext.
 
 services:
   # ── Bancos ───────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ services:
     mem_limit: ${HTTP_MEM:-4g}
     networks: [bench]
 
-  # ── Loader (wrk) — mesmo do 1a ───────────────────────────────────────
+  # ── Loader (wrk) — same as the Postgres compose file ───────────────────────────────────────
   bench-loader:
     build: { context: ., dockerfile: Dockerfile.bench-loader }
     container_name: ddc-1b-loader

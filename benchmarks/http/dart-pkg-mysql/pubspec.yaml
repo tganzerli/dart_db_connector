@@ -2,7 +2,7 @@ name: dart_pkg_mysql_http
 description: >
   HTTP server (Shelf) backed by the `mysql_client` 0.0.27 pub.dev package
   (pure-Dart MySQL wire protocol — the baseline MySQL driver). Counterpart
-  of the developed-driver server in bench/http/dart-native-mysql; used for
+  of the connector's server in http/dart-native-mysql; used for
   the intra-Dart MySQL comparison.
 publish_to: none
 

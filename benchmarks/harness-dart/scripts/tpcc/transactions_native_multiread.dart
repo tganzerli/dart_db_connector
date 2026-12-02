@@ -1,12 +1,12 @@
-/// TPC-C transactions for the developed PostgreSQL driver using the
+/// TPC-C transactions for this connector's PostgreSQL driver using the
 /// multi-read primitive (`executeMultiRead`, ABI MINOR 2) for the read
 /// phase and the pipeline (`executePipeline`, ABI MINOR 1) for the
 /// write phase.
 ///
-/// This is the Postgres materialisation of the F1b lever already
-/// benchmarked for MySQL (`transactions_native_mysql_readmulti.dart`,
+/// This is the Postgres materialisation of the read-batching lever
+/// already benchmarked for MySQL (`transactions_native_mysql_readmulti.dart`,
 /// +27%/+28%). It is IDENTICAL to `transactions_native.dart` (the
-/// developed baseline) except that the independent reads of a
+/// baseline) except that the independent reads of a
 /// transaction collapse into a SINGLE multi-statement round-trip that
 /// returns N result sets in order, instead of N sequential round-trips.
 /// Everything else — prepared statements, pipelined writes — is held
@@ -45,7 +45,7 @@ class NativeMultiReadTpccDriver implements TpccDriver {
     await _pool.start();
 
     // Prepare the TPC-C statements on every conn (persist server-side
-    // per conn). Same procedure as the developed baseline so the only
+    // per conn). Same procedure as the baseline so the only
     // moving part vs it is the read transport.
     final leased = <PooledConnection>[];
     for (var i = 0; i < poolSize; i++) {
@@ -181,7 +181,7 @@ class NativeMultiReadTpccDriver implements TpccDriver {
   Future<void> orderStatus(OrderStatusParams p) async {
     await _tx((exec) async {
       // Reads are data-dependent (order_lines needs o_id) — kept
-      // sequential, matching the developed baseline.
+      // sequential, matching the baseline.
       final cRs = await exec.execute(
           'EXECUTE tpcc_sel_customer_status(${p.wId}, ${p.dId}, ${p.cId})');
       cRs.row(0).getString('c_last');
@@ -209,7 +209,7 @@ class NativeMultiReadTpccDriver implements TpccDriver {
   Future<void> delivery(DeliveryParams p) async {
     await _tx((exec) async {
       // Per-district reads are data-dependent (o_id gates the others) —
-      // kept sequential, matching the developed baseline.
+      // kept sequential, matching the baseline.
       for (var dId = 1; dId <= 10; dId++) {
         final noRs = await exec
             .execute('EXECUTE tpcc_sel_new_order_oldest(${p.wId}, $dId)');

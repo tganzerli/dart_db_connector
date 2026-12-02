@@ -1,4 +1,4 @@
-/// Isolated MySQL decode micro-benchmark (perf-v2 Etapa B, codec plan).
+/// Isolated MySQL decode micro-benchmark (codec plan).
 ///
 /// Mirror of `micro_decode.dart` (Postgres) over the MySQL binding. Measures
 /// only the **decode** cost — no network in the loop, no Docker, no strict isolation. It
@@ -14,7 +14,7 @@
 ///     vector + int-from-pointer parser.
 ///
 /// Both isolate the decode call (no `MysqlResultRow` allocation) for a clean
-/// A1/A2/A4 delta.
+/// delta.
 ///
 /// Run (from `benchmarks/`, MySQL on 127.0.0.1:3306 with a seeded `world`):
 ///   export DART_DB_CONNECTOR_MYSQL_NATIVE_LIB_PATH=/abs/build-macos/libnative_mysql.dylib

@@ -1,7 +1,7 @@
 name: bench_http_dart_native_mysql
 description: >
   HTTP MySQL/MongoDB benchmark HTTP server (Shelf) backed by dart_db_connector MySQL
-  (FFI over libmysqlclient) — the developed driver.
+  (FFI over libmysqlclient) — this connector.
 publish_to: none
 
 environment:

@@ -1,11 +1,11 @@
-/// Sweep de topologias N×M para `IsolateWorkerPool` em TPC-C.
+/// N×M topology sweep for `IsolateWorkerPool` on TPC-C.
 ///
-/// 5 topologias com o mesmo total de conns (16): 1×16, 2×8, 4×4, 8×2, 16×1.
+/// 5 topologies with the same total number of conns (16): 1×16, 2×8, 4×4, 8×2, 16×1.
 /// 3 reps × 5000 tx × 2 drivers (native + postgres pkg) = 150k samples
-/// totais. Reset DB + seed entre topologias para isolation.
+/// in total. DB reset + seed between topologies for isolation.
 ///
-/// Output:
-///   ../docker/bench/outputs/legacy/pool-topology.csv  (com coluna `topology`)
+/// Output: pool-topology.csv (with a `topology` column), at the path set by
+/// the constants below.
 library;
 
 import 'dart:io';

@@ -7,7 +7,7 @@
 /// order_line / new_order start empty — NewOrder transactions create them
 /// (the read-only transactions tolerate empty results).
 ///
-/// Uses batched multi-row INSERTs through the developed driver's simple
+/// Uses batched multi-row INSERTs through this connector's simple
 /// protocol (no prepared statements in v1). Deterministic RNG so runs are
 /// reproducible.
 library;

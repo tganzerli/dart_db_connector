@@ -1,5 +1,4 @@
-/// YCSB driver for the DEVELOPED MongoDB driver (FFI over libmongoc,
-/// ). Each worker holds one pooled connection for the run phase.
+/// YCSB driver for this connector's MongoDB driver (FFI over libmongoc). Each worker holds one pooled connection for the run phase.
 library;
 
 import 'package:dart_db_connector/dart_db_connector.dart';

@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""SVGs for the final robust cross-language TPC-C bench — WITH error bars.
-
+"""SVGs for the robust cross-language TPC-C bench — WITH error bars.
 
 Reads the aggregator outputs (robust_tps_stats.csv, robust_p99_stats.csv) and
-renders hand-rolled SVGs (no matplotlib — arm64 lesson, benchmark_protocol_rule
-§4.7). TPS bars carry IC 95% whiskers (this is the deliverable that the May
-`aggregate-driver.py` lacked — it drew plain bars only).
+renders hand-rolled SVGs (no matplotlib, to avoid architecture-specific
+toolchain dependencies). TPS bars carry 95% CI whiskers.
 
 Outputs (into outputs_dir):
-  - <DATE>_tpcc-cross-language-final-robust_1x1_tps.svg   (TPS ± IC95)
-  - <DATE>_tpcc-cross-language-final-robust_4x4_tps.svg   (TPS ± IC95)
+  - <DATE>_tpcc-cross-language-final-robust_1x1_tps.svg   (TPS ± CI95)
+  - <DATE>_tpcc-cross-language-final-robust_4x4_tps.svg   (TPS ± CI95)
   - <DATE>_tpcc-cross-language-final-robust_1x1_p99.svg   (p99 by tx_type, log)
   - <DATE>_tpcc-cross-language-final-robust_4x4_p99.svg   (p99 by tx_type, log)
 
@@ -60,7 +58,7 @@ def load_p99_stats(outdir):
 
 
 def render_tps_bar(title, stats, out_path):
-    """One bar per driver with IC95 whiskers."""
+    """One bar per driver with CI95 whiskers."""
     W, H = 940, 480
     ml, mr, mt, mb = 80, 30, 60, 130
     pw, ph = W - ml - mr, H - mt - mb
@@ -96,7 +94,7 @@ def render_tps_bar(title, stats, out_path):
         h = mt + ph - y
         L.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{h:.1f}" '
                  f'fill="{color}" stroke="white" stroke-width="0.5"/>')
-        # IC95 whisker
+        # CI95 whisker
         cx = x + bw / 2
         L.append(f'<line x1="{cx:.1f}" y1="{yp(hi):.1f}" x2="{cx:.1f}" y2="{yp(lo):.1f}" stroke="black" stroke-width="1.5"/>')
         L.append(f'<line x1="{cx-5:.1f}" y1="{yp(hi):.1f}" x2="{cx+5:.1f}" y2="{yp(hi):.1f}" stroke="black"/>')
@@ -173,7 +171,7 @@ def main():
     p99 = load_p99_stats(OUT)
     for topo in sorted(tps):
         render_tps_bar(
-            f"TPC-C TPS — {topo} — strict isolation, IC 95% entre sessões",
+            f"TPC-C TPS — {topo} — strict isolation, 95% CI across sessions",
             tps[topo], f"{STEM}_{topo}_tps.svg")
     for topo in sorted(p99):
         render_p99_grouped(

@@ -3,12 +3,12 @@
 /// Load phase populates `--records` documents, then the run phase issues
 /// `--ops` operations across `--conns` concurrent loops using a fixed-seed
 /// workload (identical key stream per driver). Throughput is reported by
-/// **wall-clock** (ops ÷ wall seconds), per benchmark_protocol_rule P10.
+/// **wall-clock** (ops ÷ wall seconds), per the benchmark protocol.
 /// Per-op samples go to the same CSV schema as the TPC-C bench so the shared
 /// aggregator consumes Dart + Go uniformly.
 ///
 /// Usage:
-///   dart run benchmarks/scripts/ycsb/bench_ycsb_mongo.dart \
+///   dart run benchmarks/harness-dart/scripts/ycsb/bench_ycsb_mongo.dart \
 ///     --driver native-mongo --workload C --conns 4 --ops 40000 \
 ///     --records 10000 --reps 3 [--csv out.csv]
 library;
@@ -39,7 +39,7 @@ Future<void> main(List<String> args) async {
   final reps = _argInt(args, '--reps', 3);
   final warmup = _argInt(args, '--warmup', 500);
   // Bulk batch size for the write-heavy (W) workload: 1 = unitary insertOne
-  // baseline, >1 = insertMany of this many docs (the F1 lever under test).
+  // baseline, >1 = insertMany of this many docs (the bulk-insert lever under test).
   final batch = _argInt(args, '--batch', 1);
   final baseSeed = _argInt(args, '--seed', 12345);
   final csvPath = _argStr(args, '--csv');
@@ -157,8 +157,8 @@ Future<void> main(List<String> args) async {
 
 /// Write-heavy (workload W) run phase: each worker inserts a DISJOINT range of
 /// new documents, either one-by-one (`batch == 1`, unitary insertOne baseline)
-/// or in bulk (`batch > 1`, insertMany — the F1 lever). Throughput is reported
-/// in DOCUMENTS/sec by wall-clock (P10). `_id`s are unique across (rep, worker)
+/// or in bulk (`batch > 1`, insertMany, the bulk-insert lever). Throughput is reported
+/// in DOCUMENTS/sec by wall-clock. `_id`s are unique across (rep, worker)
 /// so no drop is needed between reps.
 Future<void> _runWriteHeavy({
   required YcsbDriver driver,

@@ -27,8 +27,8 @@ import 'package:dart_db_connector/dart_db_connector.dart';
 import '../scripts/tpcc/conn_info.dart';
 
 /// Configurable via `TPCC_WAREHOUSES` env (default 3). MUST match the
-/// value used by `mix.dart` at workload-generation time. Added by
-/// .2.a (2026-05-20) to test the row-contention mitigation.
+/// value used by `mix.dart` at workload-generation time. Added to
+/// test the row-contention mitigation.
 final int kWarehouses =
     int.tryParse(Platform.environment['TPCC_WAREHOUSES'] ?? '') ?? 3;
 const int kDistrictsPerWarehouse = 10;

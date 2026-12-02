@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Aggregate the HTTP end-to-end results (same methodology as aggregate-driver.py).
 
-Lê os CSVs http_<stack>_<endpoint>_<topo>_c<vcpu>_s<sessao>.csv (colunas
+Reads the CSVs http_<stack>_<endpoint>_<topo>_c<vcpu>_s<session>.csv (columns
 stack,endpoint,topology,vcpu,session,rep,rps,p50_us,p75_us,p90_us,p99_us).
 Unit of inference = mean rps per SESSION (mean of its reps). N sessions -> CI95
-Student-t, CV%, Welch + Mann-Whitney nos pares adjacentes de stacks por
-(endpoint,topologia,vcpu).
+Student-t, CV%, Welch + Mann-Whitney on adjacent pairs of stacks per
+(endpoint, topology, vcpu).
 
-Uso: python3 aggregate-http.py <outdir>
-Escreve: <outdir>/agg_http_stats.csv, agg_http_significance.csv (+ resumo).
+Usage: python3 aggregate-http.py <outdir>
+Writes: <outdir>/agg_http_stats.csv, agg_http_significance.csv (+ summary).
 """
 import sys, os, csv, math, statistics
 
@@ -90,7 +90,7 @@ def main():
         f.write("stack,endpoint,topology,vcpu,n_sessions,mean_rps,sd,cv_pct,ci95_lo,ci95_hi,mean_p99_us\n")
         for r in sorted(rows,key=lambda x:(x[3],x[1],x[2],-x[5])):
             f.write(f"{r[0]},{r[1]},{r[2]},{r[3]},{r[4]},{r[5]:.1f},{r[6]:.1f},{r[7]:.2f},{r[8]:.1f},{r[9]:.1f},{r[10]:.1f}\n")
-    # significância: por (endpoint,topo,vcpu), rankear stacks
+    # significance: per (endpoint,topo,vcpu), rank the stacks
     groups={}
     for r in rows: groups.setdefault((r[1],r[2],r[3]),[]).append(r)
     sig=[]
@@ -100,6 +100,8 @@ def main():
             a=combo_sessions[(rs[i][0],g[0],g[1],g[2])]; b=combo_sessions[(rs[i+1][0],g[0],g[1],g[2])]
             ma,mb=statistics.mean(a),statistics.mean(b); dp=100*(ma-mb)/mb if mb else float('nan')
             _,_,wp=welch(a,b); mwp=mw(a,b)
+            # Written to the CSV as-is: "distinguível" = distinguishable,
+            # "inconclusivo" = inconclusive.
             verd="distinguível" if (wp==wp and wp<0.05) else "inconclusivo"
             sig.append((g,f"{rs[i][0]} vs {rs[i+1][0]}",ma,mb,dp,wp,mwp,verd))
     sgp=os.path.join(outdir,"agg_http_significance.csv")

@@ -1,13 +1,13 @@
-/// Single-process TPC-C runner for the developed MySQL driver.
+/// Single-process TPC-C runner for this connector's MySQL driver.
 ///
-/// Runs the canonical TPC-C mix against MySQL and reports throughput by
-/// **wall-clock** (transactions ÷ wall seconds), per benchmark_protocol_rule
-/// P10. Concurrency is `--conns` independent transaction loops sharing one
+/// Runs the standard TPC-C mix against MySQL and reports throughput by
+/// **wall-clock** (transactions ÷ wall seconds), per the benchmark
+/// protocol. Concurrency is `--conns` independent transaction loops sharing one
 /// pool (a 1×N topology). Schema must already be applied (runner does it via
 /// the mysql CLI); pass `--seed-db` to populate data first.
 ///
 /// Usage:
-///   dart run benchmarks/scripts/tpcc/bench_tpcc_mysql.dart \
+///   dart run benchmarks/harness-dart/scripts/tpcc/bench_tpcc_mysql.dart \
 ///     --conns 4 --tx-count 5000 --reps 3 [--seed-db] [--csv out.csv]
 library;
 
@@ -67,7 +67,7 @@ Future<void> main(List<String> args) async {
   }
 
   // Per-tx samples in the standard cross-driver CSV format so the same
-  // aggregator (docker/bench/aggregate.py) consumes Dart + Go uniformly.
+  // aggregator (docker/aggregate-driver.py) consumes Dart + Go uniformly.
   final samples = <String>[
     'run_id,driver,tx_type,latency_us,success,worker_id,topology'
   ];

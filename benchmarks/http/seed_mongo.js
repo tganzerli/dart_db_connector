@@ -1,8 +1,8 @@
 // TechEmpower seed for MongoDB (mirrors schema_mysql.sql).
 // Deterministic so repetitions stay comparable.
 //   world:   { _id: 1..10000, randomnumber: [1,10000] }
-//   fortune: { _id: 1..12,    message: <12 canônicas TechEmpower> }
-// Uso: mongosh "mongodb://host:27017/teste" bench/http/seed_mongo.js
+//   fortune: { _id: 1..12,    message: <the 12 standard TechEmpower rows> }
+// Usage: mongosh "mongodb://host:27017/teste" bench/http/seed_mongo.js
 //
 // randomnumber is deterministic: a simple LCG seeded from _id, so the dataset
 // does not depend on the server RNG and is identical in any environment.

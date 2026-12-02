@@ -9,7 +9,7 @@ import (
 )
 
 // TpccRunner ports the 5 transactions from
-// `benchmarks/scripts/tpcc/transactions_native.dart`. SQL is identical
+// `benchmarks/harness-dart/scripts/tpcc/transactions_native.dart`. SQL is identical
 // (string-interpolated, no parameter binding) for apples-to-apples
 // comparison.
 type TpccRunner struct {

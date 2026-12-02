@@ -2,11 +2,12 @@
 /// for both drivers (4 series per tx_type).
 ///
 /// Reads:
-///   ../docker/bench/outputs/legacy/tpcc-baseline.csv        (single)
-///   ../docker/bench/outputs/legacy/tpcc-multi-isolate.csv   (multi)
+///   tpcc-baseline.csv        (single)
+///   tpcc-multi-isolate.csv   (multi)
 ///
 /// Writes:
-///   ../docker/bench/outputs/legacy/tpcc-multi-isolate.svg
+///   tpcc-multi-isolate.svg
+/// (paths are set by the constants below)
 library;
 
 import 'dart:io';

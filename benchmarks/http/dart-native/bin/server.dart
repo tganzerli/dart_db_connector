@@ -16,9 +16,9 @@
 /// * Reads + updates use the Postgres **Extended Query Protocol** via
 ///   `Param` bindings (ABI MINOR 1, 2026-05-23). Result rows for the
 ///   World/Fortune schema (int4 + varchar only) use **binary wire
-///   format** (`binaryResult: true`). The text-concat F3 baseline is
-///   in `docker/bench/outputs/phase3/bench-4cpu/`.
-/// * **Best-mechanism per endpoint** (perf-v2 Etapa A): read-only
+///   format** (`binaryResult: true`). The earlier text-concat variant
+///   (SQL built by string concatenation) is the baseline for this change.
+/// * **Best-mechanism per endpoint** (read fast-path): read-only
 ///   endpoints (`/db`, `/queries`, `/fortunes`) run through the
 ///   non-transactional fast-path `withPostgresConnection` — a single
 ///   autocommit round-trip, no BEGIN/COMMIT. `/updates` keeps

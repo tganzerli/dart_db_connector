@@ -135,7 +135,7 @@ int mongo_pool_submit_command(
     int64_t port_id, int64_t timeout_ms
 );
 
-/// Inserts N documents in one operation (F1-Mongo bulk, ABI MINOR 1.1) via
+/// Inserts N documents in one operation (bulk insert, ABI MINOR 1.1) via
 /// mongoc_collection_insert_many. `docs_bson` is `doc_count` BSON documents
 /// concatenated back-to-back; each is self-delimiting (its int32 length
 /// prefix), so the worker slices them with bson_init_static. `docs_total_len`
