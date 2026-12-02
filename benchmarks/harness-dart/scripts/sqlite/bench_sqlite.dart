@@ -9,7 +9,7 @@
 /// pays no port-hop, so it wins single-op latency at 1×1.
 ///
 /// Usage:
-///   dart run benchmarks/scripts/sqlite/bench_sqlite.dart \
+///   (from benchmarks/harness-dart) dart run scripts/sqlite/bench_sqlite.dart \
 ///     --driver native-sqlite --workload read --conns 4 --ops 40000 \
 ///     --records 10000 --reps 3
 library;

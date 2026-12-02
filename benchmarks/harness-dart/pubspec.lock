@@ -108,10 +108,10 @@ packages:
   dart_db_connector:
     dependency: "direct main"
     description:
-      path: "../dart"
+      path: "../../packages/dart_db_connector"
       relative: true
     source: path
-    version: "0.0.1"
+    version: "0.1.0"
   decimal:
     dependency: transitive
     description:

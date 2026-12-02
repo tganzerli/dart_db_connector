@@ -15,38 +15,47 @@
 # work (PG fast-path, MySQL codec/error) did not touch dart/lib/src/sqlite or the
 # native sqlite core, so this battery is comparable to the frozen selo.
 #
-# Usage:
-#   bash benchmarks/scripts/sqlite/run-sqlite-robust.sh          # full N=5
-#   SESSIONS=1 bash benchmarks/scripts/sqlite/run-sqlite-robust.sh   # smoke
+# Usage (from the repository root; run `dart pub get` in benchmarks/harness-dart once):
+#   bash benchmarks/harness-dart/scripts/sqlite/run-sqlite-robust.sh              # full N=5
+#   SESSIONS=1 bash benchmarks/harness-dart/scripts/sqlite/run-sqlite-robust.sh   # smoke
 #
 # Env overrides: SESSIONS (5), REPS (5), OPS (40000), RECORDS (10000),
-#   SEED_BASE (12345), OUTDIR (docker/bench/outputs/-sqlite),
+#   SEED_BASE (12345), OUTDIR (benchmarks/outputs/sqlite-robust),
 #   DRIVERS ("native-sqlite pkg-sqlite3"), WORKLOADS ("read mixed"),
-#   TOPOS ("1x1:1 4x4:4"), SQLITE_LIB (…/build-macos/libnative_sqlite.dylib).
+#   TOPOS ("1x1:1 4x4:4"), SQLITE_LIB (the pre-built library shipped in
+#   packages/dart_db_connector/lib/_native/<os>-<arch>/ for this machine).
 set -euo pipefail
 
-# Repo root = two levels up from this script (benchmarks/scripts/sqlite/).
+# Repo root = four levels up from this script (benchmarks/harness-dart/scripts/sqlite/).
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="$(cd "$HERE/../../.." && pwd)"
+REPO="$(cd "$HERE/../../../.." && pwd)"
 
 SESSIONS="${SESSIONS:-5}"
 REPS="${REPS:-5}"
 OPS="${OPS:-40000}"
 RECORDS="${RECORDS:-10000}"
 SEED_BASE="${SEED_BASE:-12345}"
-OUTDIR="${OUTDIR:-$REPO/docker/bench/outputs/-sqlite}"
+OUTDIR="${OUTDIR:-$REPO/benchmarks/outputs/sqlite-robust}"
 DRIVERS="${DRIVERS:-native-sqlite pkg-sqlite3}"
 WORKLOADS="${WORKLOADS:-read mixed}"
 TOPOS="${TOPOS:-1x1:1 4x4:4}"   # label:conns
-SQLITE_LIB="${SQLITE_LIB:-$REPO/native/c/build-macos/libnative_sqlite.dylib}"
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64)  PLATFORM=macos-arm64; EXT=dylib ;;
+  Darwin-x86_64) PLATFORM=macos-x64;   EXT=dylib ;;
+  Linux-x86_64)  PLATFORM=linux-x64;   EXT=so ;;
+  Linux-aarch64) PLATFORM=linux-arm64; EXT=so ;;
+  *) echo "[error] unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+esac
+SQLITE_LIB="${SQLITE_LIB:-$REPO/packages/dart_db_connector/lib/_native/$PLATFORM/libnative_sqlite.$EXT}"
 
-# The developed driver resolves the native lib via this override (our build lives
-# in build-macos/, not the resolver's default build/). Harmless for the pkg driver.
+# Point this connector's SQLite driver at SQLITE_LIB explicitly, so the run records
+# which binary it measured. Ignored by the pub `sqlite3` driver.
 export DART_DB_CONNECTOR_SQLITE_NATIVE_LIB_PATH="$SQLITE_LIB"
 
 if [[ ! -f "$SQLITE_LIB" ]]; then
-  echo "[erro] libnative_sqlite não encontrada em $SQLITE_LIB" >&2
-  echo "       compile: cmake -S native/c -B native/c/build-macos && cmake --build native/c/build-macos" >&2
+  echo "[error] libnative_sqlite not found at $SQLITE_LIB" >&2
+  echo "        build it: cmake -S packages/dart_db_connector/native/c -B build && cmake --build build," >&2
+  echo "        then set SQLITE_LIB=build/libnative_sqlite.$EXT" >&2
   exit 1
 fi
 
@@ -54,8 +63,8 @@ mkdir -p "$OUTDIR"
 RUNOUT="$OUTDIR/run.out"
 : > "$RUNOUT"   # truncate
 
-BENCH="$REPO/benchmarks/scripts/sqlite/bench_sqlite.dart"
-cd "$REPO/benchmarks"
+BENCH="$HERE/bench_sqlite.dart"
+cd "$REPO/benchmarks/harness-dart"
 
 n_combos=0
 for d in $DRIVERS; do for w in $WORKLOADS; do for t in $TOPOS; do n_combos=$((n_combos+1)); done; done; done
@@ -91,5 +100,5 @@ for s in $(seq 1 "$SESSIONS"); do
   echo "[sqlite-robust] session $s/$SESSIONS done" | tee -a "$RUNOUT"
 done
 end=$(date +%s)
-echo "[done] $total runs em $(( (end-start)/60 ))m $(( (end-start)%60 ))s" | tee -a "$RUNOUT"
+echo "[done] $total runs in $(( (end-start)/60 ))m $(( (end-start)%60 ))s" | tee -a "$RUNOUT"
 echo "[sqlite-robust] CSVs: $(ls "$OUTDIR"/sqlite_*.csv 2>/dev/null | wc -l | tr -d ' ')" | tee -a "$RUNOUT"

@@ -78,10 +78,16 @@ here.
 
 The harness is in [`harness-dart/scripts/sqlite/`](../harness-dart/scripts/sqlite/): `bench_sqlite.dart`
 (one session), `run-sqlite-robust.sh` (5 sessions), `aggregate-sqlite.py` and `plot-sqlite.py`.
-`run-sqlite-robust.sh` still assumes the directory layout of the repository it was written in (it looks
-for the native library and for `bench_sqlite.dart` under paths that do not exist here), so it does not run
-as is; set `SQLITE_LIB` to your build of `libnative_sqlite` and run `bench_sqlite.dart` from
-`benchmarks/harness-dart`, once per session, with the parameters above.
+From the repository root:
+
+```bash
+(cd benchmarks/harness-dart && dart pub get)
+bash benchmarks/harness-dart/scripts/sqlite/run-sqlite-robust.sh
+python3 benchmarks/harness-dart/scripts/sqlite/aggregate-sqlite.py benchmarks/outputs/sqlite-robust
+```
+
+The runner uses the pre-built `libnative_sqlite` shipped for your platform unless `SQLITE_LIB` points
+elsewhere; `SESSIONS=1` gives a quick smoke run. See the script's header for the other options.
 
 ## Caveats
 
