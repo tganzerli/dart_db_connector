@@ -1,0 +1,13 @@
+driver,topology,workload,operation,samples,p50_us,p95_us,p99_us,p99_over_p50,tail_outlier
+this-connector,1x1,mixed,read,500000,10,12,15,1.5,no
+this-connector,1x1,mixed,update,500000,13,17,21,1.6,no
+this-connector,1x1,read,read,1000000,10,12,15,1.5,no
+this-connector,4x4,mixed,read,500000,10,15,21,2.1,no
+this-connector,4x4,mixed,update,500000,14,74,1275,91.1,yes
+this-connector,4x4,read,read,1000000,12,19,28,2.3,no
+dart-sqlite3,1x1,mixed,read,500000,3,4,9,3.0,no
+dart-sqlite3,1x1,mixed,update,500000,23,30,39,1.7,no
+dart-sqlite3,1x1,read,read,1000000,2,2,7,3.5,no
+dart-sqlite3,4x4,mixed,read,500000,3,4,9,3.0,no
+dart-sqlite3,4x4,mixed,update,500000,22,27,37,1.7,no
+dart-sqlite3,4x4,read,read,1000000,2,2,7,3.5,no

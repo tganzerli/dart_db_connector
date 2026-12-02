@@ -1,0 +1,14 @@
+symbol,category,n,mean_ns,p50_ns,p99_ns,overhead_vs_baseline_ns
+baseline_getpid,baseline,100000,9.15,8,33,0.00
+connect_db,setup,10,15151500.00,6470000,97694000,15151490.85
+close_db,setup,10,10000.00,11000,15000,9990.85
+hot_path_select1,hot,10000,107786.80,107787,129344,107777.65
+get_row_count,cold,100000,13.43,12,108,4.28
+get_col_count,cold,100000,10.27,9,52,1.12
+get_field_name,cold,100000,12.61,11,42,3.46
+get_raw_value,cold,100000,14.95,13,55,5.80
+get_raw_length,cold,100000,12.58,11,48,3.43
+get_field_type,cold,100000,9.99,9,25,0.84
+clear_result_null,cold,100000,10.01,9,25,0.86
+cancel_query_idle,cancel,100000,897083.54,890863,1003854,897074.39
+poll_result_idle,cold,100000,51.00,39,653,41.85

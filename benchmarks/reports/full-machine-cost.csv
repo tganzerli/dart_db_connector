@@ -1,0 +1,9 @@
+stack,n_sessions,mean_rps,cpu_ms_per_req_app,cpu_ms_per_req_db,cpu_ms_per_req_total,total_ci95_lo,total_ci95_hi
+node-postgres.js,5,27759,0.0389,0.0408,0.0796,0.0760,0.0832
+java-spring-jdbc,5,72696,0.0533,0.0282,0.0815,0.0809,0.0821
+go-pgx,5,71184,0.0353,0.0550,0.0903,0.0864,0.0942
+this-connector,5,25885,0.0725,0.0469,0.1193,0.1169,0.1218
+rust-tokio-postgres,5,42125,0.0339,0.0940,0.1280,0.1259,0.1300
+python-asyncpg,5,14058,0.0701,0.0639,0.1340,0.1335,0.1345
+dart-postgres-3.5.11,5,9196,0.1243,0.1369,0.2612,0.2264,0.2959
+this-connector-earlier,5,14640,0.1792,0.1225,0.3017,0.2953,0.3081

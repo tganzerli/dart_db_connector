@@ -41,7 +41,7 @@ shows the same curve shape at a lower level.
 
 ## Setup
 
-- **Hardware:** MacBook Air M4 (fanless), 10 cores, 16 GB, macOS 15.7.5; Docker Desktop with a 12-vCPU VM.
+- **Hardware:** MacBook Air M4 (fanless), 10 cores, 16 GB, macOS 15.7.5; Docker Desktop with a 12-vCPU VM, overcommitted on 10 physical cores.
 - **Database:** PostgreSQL 16 (`postgres:16-alpine`), TechEmpower schema; `/db` reads one random row of
   `world` (10,000 rows) per request. A check against `pg_stat_statements` confirmed that every request
   reached the database.

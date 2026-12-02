@@ -1,0 +1,9 @@
+driver,topology,workload,sessions,ops_s_mean,cv_pct,ci95_low,ci95_high,faster_in_pair,pair_delta_pct,welch_p,mann_whitney_p
+this-connector,1x1,mixed,5,74699.5,3.43,71522.6,77876.3,this-connector,23.3,0.1115,0.0367
+dart-sqlite3,1x1,mixed,5,60561.3,25.66,41267.2,79855.4,this-connector,23.3,0.1115,0.0367
+this-connector,4x4,mixed,5,72928.4,0.97,72046.9,73810.0,this-connector,43.2,0.1050,0.5309
+dart-sqlite3,4x4,mixed,5,50945.1,46.20,21725.5,80164.7,this-connector,43.2,0.1050,0.5309
+dart-sqlite3,1x1,read,5,390474.1,0.82,386498.3,394449.9,dart-sqlite3,319.5,0.0000,0.0122
+this-connector,1x1,read,5,93085.2,0.78,92187.4,93982.9,dart-sqlite3,319.5,0.0000,0.0122
+dart-sqlite3,4x4,read,5,389864.8,0.54,387257.1,392472.6,dart-sqlite3,37.4,0.0000,0.0122
+this-connector,4x4,read,5,283705.3,1.06,279966.0,287444.6,dart-sqlite3,37.4,0.0000,0.0122
